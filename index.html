@@ -55,6 +55,24 @@ body{background:#080a0b}
 .content{padding:26px 30px 44px;min-width:0}
 .view{display:none;flex-direction:column;gap:22px}
 .view.on{display:flex}
+.nowban{margin:22px 0 6px;border:1px solid var(--line);border-radius:22px;padding:24px 28px;background:linear-gradient(135deg,rgba(53,210,154,.10),rgba(255,255,255,.02) 55%);position:relative;overflow:hidden}
+.nowban.idle{background:rgba(255,255,255,.02)}
+.nowban .nb-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.nowban .nb-proy{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;color:var(--mut);text-transform:uppercase}
+.nowban .nb-proy b{color:var(--texto);font-size:15px;letter-spacing:.18em}
+.nowban .nb-est{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--esmb);background:rgba(53,210,154,.12);border:1px solid rgba(53,210,154,.35);border-radius:999px;padding:7px 14px}
+.nowban.idle .nb-est{color:var(--mut);background:rgba(255,255,255,.04);border-color:var(--line)}
+.nowban .nb-est i{width:9px;height:9px;border-radius:50%;background:var(--esm);box-shadow:0 0 0 0 rgba(53,210,154,.6);animation:nbpulse 1.6s infinite}
+.nowban.idle .nb-est i{background:var(--mut2);animation:none}
+@keyframes nbpulse{0%{box-shadow:0 0 0 0 rgba(53,210,154,.55)}70%{box-shadow:0 0 0 10px rgba(53,210,154,0)}100%{box-shadow:0 0 0 0 rgba(53,210,154,0)}}
+.nowban .nb-lbl{margin-top:16px;font-size:13px;color:var(--mut)}
+.nowban .nb-tit{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px;letter-spacing:-.5px}
+.nowban .nb-sub{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.45;max-width:900px}
+.nowban .nb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:18px}
+.nowban .nb-it{border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:rgba(0,0,0,.18);font-size:13.5px;line-height:1.35}
+.nowban .nb-it small{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#E8CE82;margin-bottom:4px}
+.nowban .nb-it.ok small{color:var(--esm)}.nowban .nb-it.bug small{color:var(--rojo)}
+@media(max-width:700px){.nowban .nb-tit{font-size:25px}.nowban{padding:18px}}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .phead h1{font-size:25px;font-weight:700;line-height:1}
 .phead p{font-size:12.5px;color:var(--mut);margin-top:6px}
@@ -521,6 +539,7 @@ body{background:#080a0b}
     <!-- ===== TABLERO ===== -->
     <section class="view on" id="view-tablero">
       <div class="phead"><div><h1>Tablero</h1><p>Qué está pasando en la fábrica</p></div><div class="when"><div class="d" id="tdate">—</div><div class="t"><span id="ttime">—</span> · <span class="dot">en vivo</span></div></div></div>
+      <div class="nowban idle" id="tb_now"></div>
       <div id="tb_dec"></div>
       <div class="kpis" id="tb_kpis"></div>
       <div class="zonas" id="tb_zonas"></div>
@@ -576,6 +595,7 @@ body{background:#080a0b}
 
     <section class="view" id="view-fabrica">
       <div class="phead"><div><h1>Fábrica</h1><p>La oficina de Cronos · cada sala una etapa, todas conectadas al cerebro</p></div><div class="when"><div class="d" id="fab_head">16 agentes · <b style="color:var(--esm)">0 trabajando</b></div><div class="t">corre en Opus · Fable</div></div></div>
+      <div class="nowban idle" id="fab_now"></div>
       <div class="office" id="office">
         <svg class="ocables" id="ocables" viewBox="0 0 184 100" preserveAspectRatio="none">
           <defs><filter id="oglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="0.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -927,11 +947,42 @@ function fabRoom(id){
  document.querySelectorAll('.room').forEach(function(el){el.style.outline=el.dataset.room===id?'2px solid var(--esm)':'';});
  var f=document.querySelector('.fabfeed');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* ===== AHORA: qué proyecto y qué parte se está trabajando (grande, arriba) ===== */
+function _ordenDe(e){var m=/·\s*(C-\d+)/i.exec(e.etapa||'');return m?m[1].toUpperCase():null;}
+function _ahoraDatos(){
+ var all=(window._evsAll||_evs||[]);if(!all.length)return null;
+ var e0=all[0],proy=e0.proyecto,ev=all.filter(function(e){return e.proyecto===proy;});
+ var ago=Date.now()-new Date(e0.created_at).getTime(),activo=ago<45*60000;
+ var plan=ev.find(function(e){return /^klaus|^planificador|^director/i.test(e.etapa||'')&&!_ordenDe(e)&&e.estado!=='terminado';});
+ var tit='',sub='';
+ if(plan){var t=_shaiCorto(plan.mensaje||'',400);var i=t.indexOf(':');if(i>3&&i<70){tit=t.slice(0,i).replace(/\s*\((B\d[^)]*)\)/i,'');sub=t.slice(i+1).trim();sub=sub.charAt(0).toUpperCase()+sub.slice(1);}else{tit=t.slice(0,70);sub=t.length>70?t:'';}}
+ var ords={},lista=[],lim=Date.now()-6*3600000;
+ ev.forEach(function(e){var o=_ordenDe(e);if(!o||ords[o])return;if(new Date(e.created_at).getTime()<lim)return;ords[o]=1;
+  var k=e.estado==='terminado'||e.estado==='aprobado'?'ok':e.estado==='error'?'bug':'prog';
+  var txt=_shaiCorto(e.mensaje||'',90);if(/^veredicto/i.test(txt)&&k==='ok')txt='Revisada y aprobada';
+  lista.push({o:o,k:k,txt:txt,who:(e.etapa||'').split('·')[0].trim()});});
+ return {proy:proy,activo:activo,ago:_evAgo(e0.created_at),tit:tit,sub:sub,lista:lista};
+}
+function renderAhora(){
+ var d=_ahoraDatos();
+ ['fab_now','tb_now'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+  if(!d){el.className='nowban idle';el.innerHTML='<div class="nb-top"><div class="nb-proy">Ningún proyecto</div><span class="nb-est"><i></i>La fábrica está quieta</span></div><div class="nb-lbl">Cuando arranques a Cronos, acá ves en grande qué proyecto y qué parte se está haciendo.</div>';return;}
+  var enMarcha=d.lista.filter(function(x){return x.k==='prog';}).length;
+  el.className='nowban'+(d.activo?'':' idle');
+  el.innerHTML='<div class="nb-top"><div class="nb-proy">Proyecto · <b>'+_esc(d.proy)+'</b></div>'
+   +'<span class="nb-est"><i></i>'+(d.activo?'La fábrica está trabajando ahora':'En pausa · último aviso '+_esc(d.ago))+'</span></div>'
+   +'<div class="nb-lbl">'+(d.activo?'Se está haciendo':'Lo último que se hizo')+'</div>'
+   +'<div class="nb-tit">'+_esc(d.tit||'Trabajo en '+d.proy)+'</div>'
+   +(d.sub?'<div class="nb-sub">'+_esc(d.sub)+'</div>':'')
+   +(d.lista.length?'<div class="nb-lbl" style="margin-top:18px">'+(enMarcha?enMarcha+' tarea'+(enMarcha>1?'s':'')+' en marcha ahora':'Tareas de hoy')+'</div><div class="nb-list" style="margin-top:8px">'+d.lista.slice(0,6).map(function(x){return '<div class="nb-it '+x.k+'"><small>'+_esc(x.o)+' · '+(x.k==='ok'?'LISTA':x.k==='bug'?'CORRIGIENDO':'TRABAJANDO')+'</small>'+_esc(x.txt)+'</div>';}).join('')+'</div>':'');
+ });
+}
 function updateRooms(){
  var evs=(_evs||[]),lim=Date.now()-3*3600*1000,tot=0;
  Object.keys(ROOM_AGS).forEach(function(id){
   var set={};evs.forEach(function(e){if(new Date(e.created_at).getTime()<lim)return;if(e.estado==='terminado'||e.estado==='aprobado')return;var m=/^([^·]+)/.exec(e.etapa||'');var who=(m?m[1]:'').trim();if(ROOM_AGS[id].test(who))set[who.toLowerCase()]=1;});
-  var n=Object.keys(set).length;tot+=n;
+  if(id==='const'){try{var dd=_ahoraDatos();if(dd&&dd.activo)dd.lista.forEach(function(x){if(x.k==='prog')set['orden-'+x.o]=1;});}catch(e){}}
+  var n=Object.keys(set).length;if(id==='const')n=Math.min(n,3);tot+=n;
   var el=document.querySelector('.room[data-room="'+id+'"]');if(!el)return;el.classList.toggle('work',n>0);var c=el.querySelector('.rwork');if(c)c.textContent=n;
  });
  var hd=document.getElementById('fab_head');if(hd)hd.innerHTML='16 agentes · <b style="color:var(--esm)">'+tot+' trabajando</b>';
@@ -1426,7 +1477,7 @@ setInterval(function(){try{fetchDec();}catch(e){}},30000);
 
 async function fetchEvs(){
  if(!_supa)return;var el=document.getElementById('evlist');if(!el)return;
- var r=await _supa.from('eventos').select('*').order('created_at',{ascending:false}).limit(80);if(r.data)r.data=r.data.filter(function(e){return ['codigo','metrica','consumo'].indexOf(e.estado)<0;}).slice(0,12);
+ var r=await _supa.from('eventos').select('*').order('created_at',{ascending:false}).limit(80);if(r.data){r.data=r.data.filter(function(e){return ['codigo','metrica','consumo'].indexOf(e.estado)<0;});window._evsAll=r.data;r.data=r.data.slice(0,12);}
  if(r.error){el.innerHTML='<div class="inc-empty">El cable todavía no está conectado (falta la tabla <b>eventos</b>). Corré <b>cable/eventos.sql</b> en Supabase y recargá.</div>';return;}
  var evs=r.data||[];_evs=evs;renderIncs();try{renderShaiFeed();}catch(e){}
  try{_shaiAutoReporte();}catch(e){}
@@ -1434,6 +1485,7 @@ async function fetchEvs(){
  try{renderProyectos();}catch(e){}
  try{fetchDec();}catch(e){}
  try{updateRooms();}catch(e){}
+ try{renderAhora();}catch(e){}
  if(!evs.length){el.innerHTML='<div class="inc-empty">Sin avisos todavía. Cuando un agente trabaje, lo ves acá.</div>';return;}
  el.innerHTML=evs.map(function(e){return '<div class="card rowcard" style="cursor:default"><div class="rc-top"><div><div class="rc-nm">'+_esc(e.proyecto)+' · '+_esc(e.etapa)+'</div><div class="rc-sub">'+_evAgo(e.created_at)+'</div></div>'+_evBadge(e.estado)+'</div>'+(e.mensaje?'<div class="rc-say">'+_esc(e.mensaje)+'</div>':'')+'</div>';}).join('');
 }
