@@ -73,6 +73,17 @@ body{background:#080a0b}
 .nowban .nb-it small{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#E8CE82;margin-bottom:4px}
 .nowban .nb-it.ok small{color:var(--esm)}.nowban .nb-it.bug small{color:var(--rojo)}
 @media(max-width:700px){.nowban .nb-tit{font-size:25px}.nowban{padding:18px}}
+/* en Fábrica el cartel va compacto para que la oficina 3D se vea al entrar */
+#fab_now{margin:12px 0 12px;padding:14px 20px;border-radius:16px}
+#fab_now .nb-lbl{margin-top:8px;font-size:12px}
+#fab_now .nb-tit{font-size:22px;margin-top:2px}
+#fab_now .nb-sub{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fab_now .nb-list{display:flex;gap:8px;margin-top:8px!important;overflow-x:auto;scrollbar-width:none}
+#fab_now .nb-list::-webkit-scrollbar{display:none}
+#fab_now .nb-it{flex:0 0 auto;padding:6px 10px;border-radius:10px;font-size:12px}
+#fab_now .nb-it small{font-size:9.5px;margin-bottom:2px}
+#fab_now .nb-lbl[style]{display:none}
+#view-fabrica .phead{margin-bottom:0}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .phead h1{font-size:25px;font-weight:700;line-height:1}
 .phead p{font-size:12.5px;color:var(--mut);margin-top:6px}
