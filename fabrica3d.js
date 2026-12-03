@@ -53,7 +53,7 @@
   function mix(a, b, t) { return col(a).lerp(col(b), t); }
   function hexCss(h) { return '#' + h.toString(16).padStart(6, '0'); }
 
-  var CSS = '#fab3d{position:relative;width:100%;height:min(72vh,660px);min-height:440px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#12191b 0%,#0A0C0D 72%);margin-bottom:22px}' +
+  var CSS = '#fab3d{position:relative;width:100%;height:calc(100vh - 290px);min-height:520px;max-height:900px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#12191b 0%,#0A0C0D 72%);margin-bottom:22px}' +
     '#fab3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}' +
     '#fab3d .f3-lab{position:absolute;inset:0;pointer-events:none}' +
     '#fab3d .f3-tag{position:absolute;transform:translate(-50%,-100%);font:600 10px/1 "Space Grotesk",sans-serif;color:#EAEEEC;padding:3px 6px;border-radius:4px;background:rgba(10,12,13,.72);border:1px solid var(--c);white-space:nowrap}' +
@@ -303,7 +303,7 @@
 
   function resize() {
     var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
-    var half = w < 640 ? 17.5 : 13.8, asp = w / h, hh = asp < 1 ? half / asp * .62 : half;
+    var half = w < 640 ? 16 : 12, asp = w / h, hh = asp < 1 ? half / asp * .62 : half;
     camera.left = -hh * asp; camera.right = hh * asp; camera.top = hh; camera.bottom = -hh; camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
