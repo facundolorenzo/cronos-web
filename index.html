@@ -1131,7 +1131,24 @@ async function fetchDec(){
   if(arr){arr.forEach(function(d){if(d&&d.id&&!resp[m.proyecto+'/'+d.id])pend.push(Object.assign({proy:m.proyecto,t:m.created_at},d));});}
   else if(!luego.length&&/(lo que necesito que decidas|necesito tu (ok|respuesta|decisi)|tu OK para|esper(o|a) tu (ok|respuesta)|frené|frenad)/i.test(m.texto))pend.push({proy:m.proyecto,t:m.created_at,id:'general',general:true,pregunta:(/frenad|saldo/i.test(m.texto)?'La fábrica está frenada y espera tu respuesta':'El director terminó y espera tu respuesta'),libre:_resumen(m.texto),full:m.texto});
  });
+ try{(await _frenadasPend(resp)).forEach(function(d){pend.unshift(d);});}catch(e){}
  _dec={pend:pend,hechas:hechas.slice(0,5)};renderDec();
+}
+/* Frenadas de la fábrica (3 rondas en rojo): aparecen como decisión, aunque el Planificador no haya mandado su reporte (Facu 3/12). */
+async function _frenadasPend(resp){
+ var r=await _supa.from('eventos').select('proyecto,etapa,estado,mensaje,created_at').not('estado','in','(codigo,metrica,consumo)').gte('created_at',new Date(Date.now()-3*86400000).toISOString()).order('created_at',{ascending:false}).limit(400);
+ if(r.error||!r.data)return [];
+ var ult={},out=[];
+ r.data.forEach(function(e){var m=/·\s*(C-\d+)/i.exec(e.etapa||'');if(!m)return;var k=e.proyecto+'/'+m[1].toUpperCase();if(!ult[k])ult[k]={e:e,o:m[1].toUpperCase()};});
+ Object.keys(ult).forEach(function(k){var x=ult[k],e=x.e,id='frenada-'+x.o;
+  if(e.estado!=='error'||!/^klaus|^planificador/i.test(e.etapa||'')||resp[e.proyecto+'/'+id])return;
+  out.push({proy:e.proyecto,t:e.created_at,id:id,tema:'freno',recomendada:'A',
+   pregunta:'La fábrica frenó la orden '+x.o+' después de 3 intentos. ¿Qué hacemos?',
+   porque:String(e.mensaje||'').slice(0,300),
+   opciones:[{k:'A',txt:'Un intento más con el modelo más fuerte; si no sale, dejala en AMARILLO anotada y seguí con seguridad y el PR'},
+    {k:'B',txt:'Aceptala como está (anotada) y seguí con seguridad y el PR'},
+    {k:'C',txt:'Dejala frenada; cerrá el bloque sin esa pantalla y abrí el PR'}]});});
+ return out;
 }
 function _muestraHTML(o){var mu=o.muestra||{};
  if(mu.tipo==='color'){var f=mu.fondo||'#F4F1EA',c=mu.color||'#000',cr=_contraste(c,f),ok=cr&&cr>=4.5;
@@ -1524,7 +1541,7 @@ function renderTablero(){
  var esp=evs.filter(function(e){return e.estado==='esperando_ok';}),err=evs.filter(function(e){return e.estado==='error';});
  var proys={};evs.forEach(function(e){proys[e.proyecto]=1;});
  var ult=evs[0];
- k.innerHTML=[['Proyectos',Object.keys(proys).length||incs.length||0,'con actividad'],['Te esperan',esp.length,'avisos sin tu OK'],['Frenos',err.length,'problemas abiertos'],['Último aviso',ult?_evAgo(ult.created_at):'—',ult?_esc(ult.proyecto+' · '+ult.etapa):'sin actividad'],['Costo','—','lo mide tu plan Max']].map(function(x){return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+x[1]+'</div><div class="kd">'+x[2]+'</div></div>';}).join('');
+ k.innerHTML=[['Proyectos',Object.keys(proys).length||incs.length||0,'con actividad'],['Te esperan',esp.length+((_dec&&_dec.pend)||[]).filter(function(d){return d.tema==='freno';}).length,'avisos sin tu OK'],['Frenos',err.length,'problemas abiertos'],['Último aviso',ult?_evAgo(ult.created_at):'—',ult?_esc(ult.proyecto+' · '+ult.etapa):'sin actividad'],['Costo','—','lo mide tu plan Max']].map(function(x){return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+x[1]+'</div><div class="kd">'+x[2]+'</div></div>';}).join('');
  document.getElementById('tb_zonas').innerHTML=ZONAS.map(function(z){
   var mios=evs.filter(function(e){return z.re.test(e.etapa||'');}).slice(0,4);
   if(z.z==='12'&&!mios.length)mios=incs.slice(0,3).map(function(i){return {proyecto:i.nombre,etapa:'Etapa '+(i.etapa||0),estado:'trabajando',mensaje:i.nota||'',created_at:i.updated_at||i.created_at||new Date().toISOString()};});
