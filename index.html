@@ -1142,9 +1142,12 @@ async function _frenadasPend(resp){
  r.data.forEach(function(e){var m=/·\s*(C-\d+)/i.exec(e.etapa||'');if(!m)return;var k=e.proyecto+'/'+m[1].toUpperCase();if(!ult[k])ult[k]={e:e,o:m[1].toUpperCase()};});
  Object.keys(ult).forEach(function(k){var x=ult[k],e=x.e,id='frenada-'+x.o;
   if(e.estado!=='error'||!/^klaus|^planificador/i.test(e.etapa||'')||resp[e.proyecto+'/'+id])return;
+  var hist=r.data.filter(function(v){return v.proyecto===e.proyecto&&(v.etapa||'').toUpperCase().indexOf(x.o)>=0;}).reverse();
+  var titulo=(hist.find(function(v){return /^klaus|^planificador/i.test(v.etapa||'')&&v.estado!=='error';})||{}).mensaje||'';
+  var rondas=hist.filter(function(v){return /^klaus|^planificador/i.test(v.etapa||'')&&/intento|ronda|Diseño:|Prueba/i.test(v.mensaje||'')&&v!==e;}).map(function(v){return '• '+String(v.mensaje).slice(0,160);});
   out.push({proy:e.proyecto,t:e.created_at,id:id,tema:'freno',recomendada:'A',
-   pregunta:'La fábrica frenó la orden '+x.o+' después de 3 intentos. ¿Qué hacemos?',
-   porque:String(e.mensaje||'').slice(0,300),
+   pregunta:'La fábrica frenó '+x.o+(titulo?' ('+String(titulo).slice(0,80)+')':'')+' después de 3 intentos. ¿Qué hacemos?',
+   porque:'Por qué frenó: '+String(e.mensaje||'').slice(0,240)+(rondas.length?'\nLo que fue fallando:\n'+rondas.slice(-3).join('\n'):'')+'\nMientras no contestes, esa pantalla queda sin terminar y el bloque no pasa a seguridad ni abre el PR.',
    opciones:[{k:'A',txt:'Un intento más con el modelo más fuerte; si no sale, dejala en AMARILLO anotada y seguí con seguridad y el PR'},
     {k:'B',txt:'Aceptala como está (anotada) y seguí con seguridad y el PR'},
     {k:'C',txt:'Dejala frenada; cerrá el bloque sin esa pantalla y abrí el PR'}]});});
@@ -1171,7 +1174,7 @@ function renderDec(){
   var k=d.proy+'/'+d.id,sel=_decSel[k];
   var head='<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:.16em;color:var(--mut)">'+_esc(String(d.proy).toUpperCase())+' · '+(i+1)+' DE '+n+(d.tema?' · '+_esc(String(d.tema).toUpperCase()):'')+'</div>'
    +'<h2 style="margin:4px 0 0;font-size:21px;font-weight:600">'+_esc(d.pregunta||'')+'</h2>'
-   +(d.porque?'<p style="margin:6px 0 0;font-size:14.5px;color:var(--mut);line-height:1.5">'+_esc(d.porque)+'</p>':'');
+   +(d.porque?'<p style="margin:6px 0 0;font-size:14.5px;color:var(--mut);line-height:1.5;white-space:pre-line">'+_esc(d.porque)+'</p>':'');
   if(d.general){
    var lin=String(d.libre||'').split(/\n/).map(function(x){return x.replace(/^\s*[-*]\s*/,'').trim();}).filter(Boolean);
    var lista='<ul style="margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.5">'+lin.map(function(x){var m=x.match(/^([^:]{3,40}):\s*(.*)$/);return '<li>'+(m?'<b>'+_esc(m[1])+':</b> '+_esc(m[2]):_esc(x))+'</li>';}).join('')+'</ul>';
