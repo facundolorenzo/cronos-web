@@ -574,7 +574,7 @@ body{background:#080a0b}
     </section>
 
     <section class="view" id="view-envivo">
-      <div class="phead"><div><h1>En vivo</h1><p>El código que la fábrica está escribiendo, en el momento. <button class="mbtn-gh" style="margin-left:8px;padding:6px 14px;font-size:13px" onclick="_vivoEjemplo()" id="vivo_ej_btn">Ver un ejemplo</button> <button class="mbtn-gh" style="margin-left:4px;padding:6px 14px;font-size:13px" onclick="_vivoGrande()">Pantalla completa</button></p></div><div class="when"><div class="d" id="vivo_estado">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
+      <div class="phead"><div><h1 id="vivo_h1">En vivo</h1><p>El código que la fábrica está escribiendo, en el momento. <button class="mbtn-gh" style="margin-left:8px;padding:6px 14px;font-size:13px" onclick="_vivoEjemplo()" id="vivo_ej_btn">Ver un ejemplo</button> <button class="mbtn-gh" style="margin-left:4px;padding:6px 14px;font-size:13px" onclick="_vivoGrande()">Pantalla completa</button></p></div><div class="when"><div class="d" id="vivo_estado">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
       <div class="term" id="vivo_term">
         <i class="tc" style="left:18px;top:18px;border-width:1px 0 0 1px"></i><i class="tc" style="right:18px;top:18px;border-width:1px 1px 0 0"></i><i class="tc" style="left:18px;bottom:18px;border-width:0 0 1px 1px"></i><i class="tc" style="right:18px;bottom:18px;border-width:0 1px 1px 0"></i>
         <div class="term-hud tl"><div id="hud_proy">CRONOS</div><div class="quien"><span class="vivo-luz" id="vivo_luz"></span> <span id="vivo_quien">—</span> · <span id="vivo_arch">—</span></div></div>
@@ -956,15 +956,25 @@ function _ahoraDatos(){
  var plan=ev.find(function(e){return /^klaus|^planificador|^director/i.test(e.etapa||'')&&!_ordenDe(e)&&e.estado!=='terminado';});
  var tit='',sub='';
  if(plan){var t=_shaiCorto(plan.mensaje||'',400);var i=t.indexOf(':');if(i>3&&i<70){tit=t.slice(0,i).replace(/\s*\((B\d[^)]*)\)/i,'');sub=t.slice(i+1).trim();sub=sub.charAt(0).toUpperCase()+sub.slice(1);}else{tit=t.slice(0,70);sub=t.length>70?t:'';}}
- var ords={},lista=[],lim=Date.now()-6*3600000;
- ev.forEach(function(e){var o=_ordenDe(e);if(!o||ords[o])return;if(new Date(e.created_at).getTime()<lim)return;ords[o]=1;
-  var k=e.estado==='terminado'||e.estado==='aprobado'?'ok':e.estado==='error'?'bug':'prog';
-  var txt=_shaiCorto(e.mensaje||'',90);if(/^veredicto/i.test(txt)&&k==='ok')txt='Revisada y aprobada';
-  lista.push({o:o,k:k,txt:txt,who:(e.etapa||'').split('·')[0].trim()});});
+ var lim=Date.now()-6*3600000,info={},orden=[];
+ ev.slice().reverse().forEach(function(e){var o=_ordenDe(e);if(!o)return;if(new Date(e.created_at).getTime()<lim)return;
+  var who=(e.etapa||'').split('·')[0].trim();
+  if(!info[o]){info[o]={o:o,txt:'',k:'prog',lbl:'TRABAJANDO'};orden.push(o);}
+  var x=info[o];
+  if(/^klaus|^planificador/i.test(who)){if(!x.txt)x.txt=_shaiCorto(e.mensaje||'',90);return;}
+  var msg=String(e.mensaje||'');
+  if(/verific|margaret|olga|agatha|dise/i.test(who)){
+   if(/🔴|ROJO|RED/i.test(msg)||e.estado==='error'){x.k='bug';x.lbl='CORRIGIENDO';}
+   else if(/🟢|VERDE|GREEN/i.test(msg)||e.estado==='terminado'){x.k='ok';x.lbl='LISTA · VERIFICADA';}
+   else{x.k='prog';x.lbl='CON AJUSTES';}
+  }else{x.k='prog';x.lbl='EN REVISIÓN';}
+ });
+ var lista=orden.reverse().map(function(o){var x=info[o];if(!x.txt)x.txt='Orden '+o;return x;});
  return {proy:proy,activo:activo,ago:_evAgo(e0.created_at),tit:tit,sub:sub,lista:lista};
 }
 function renderAhora(){
  var d=_ahoraDatos();
+ try{var vh=document.getElementById('vivo_h1');if(vh)vh.innerHTML=d?_esc(d.proy)+' <span style="color:var(--mut2);font-weight:500">/</span> Código <span style="color:var(--mut2);font-weight:500">·</span> <span style="color:var(--esm)">'+_esc(d.tit||'trabajo')+'</span>':'En vivo';}catch(e){}
  ['fab_now','tb_now'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
   if(!d){el.className='nowban idle';el.innerHTML='<div class="nb-top"><div class="nb-proy">Ningún proyecto</div><span class="nb-est"><i></i>La fábrica está quieta</span></div><div class="nb-lbl">Cuando arranques a Cronos, acá ves en grande qué proyecto y qué parte se está haciendo.</div>';return;}
   var enMarcha=d.lista.filter(function(x){return x.k==='prog';}).length;
@@ -974,7 +984,7 @@ function renderAhora(){
    +'<div class="nb-lbl">'+(d.activo?'Se está haciendo':'Lo último que se hizo')+'</div>'
    +'<div class="nb-tit">'+_esc(d.tit||'Trabajo en '+d.proy)+'</div>'
    +(d.sub?'<div class="nb-sub">'+_esc(d.sub)+'</div>':'')
-   +(d.lista.length?'<div class="nb-lbl" style="margin-top:18px">'+(enMarcha?enMarcha+' tarea'+(enMarcha>1?'s':'')+' en marcha ahora':'Tareas de hoy')+'</div><div class="nb-list" style="margin-top:8px">'+d.lista.slice(0,6).map(function(x){return '<div class="nb-it '+x.k+'"><small>'+_esc(x.o)+' · '+(x.k==='ok'?'LISTA':x.k==='bug'?'CORRIGIENDO':'TRABAJANDO')+'</small>'+_esc(x.txt)+'</div>';}).join('')+'</div>':'');
+   +(d.lista.length?'<div class="nb-lbl" style="margin-top:18px">'+(enMarcha?enMarcha+' tarea'+(enMarcha>1?'s':'')+' en marcha ahora':'Tareas de hoy')+'</div><div class="nb-list" style="margin-top:8px">'+d.lista.slice(0,6).map(function(x){return '<div class="nb-it '+x.k+'"><small>'+_esc(x.o)+' · '+x.lbl+'</small>'+_esc(x.txt)+'</div>';}).join('')+'</div>':'');
  });
 }
 function updateRooms(){
@@ -1477,7 +1487,7 @@ setInterval(function(){try{fetchDec();}catch(e){}},30000);
 
 async function fetchEvs(){
  if(!_supa)return;var el=document.getElementById('evlist');if(!el)return;
- var r=await _supa.from('eventos').select('*').order('created_at',{ascending:false}).limit(80);if(r.data){r.data=r.data.filter(function(e){return ['codigo','metrica','consumo'].indexOf(e.estado)<0;});window._evsAll=r.data;r.data=r.data.slice(0,12);}
+ var r=await _supa.from('eventos').select('*').not('estado','in','(codigo,metrica,consumo)').order('created_at',{ascending:false}).limit(150);if(r.data){r.data=r.data.filter(function(e){return ['codigo','metrica','consumo'].indexOf(e.estado)<0;});window._evsAll=r.data;r.data=r.data.slice(0,12);}
  if(r.error){el.innerHTML='<div class="inc-empty">El cable todavía no está conectado (falta la tabla <b>eventos</b>). Corré <b>cable/eventos.sql</b> en Supabase y recargá.</div>';return;}
  var evs=r.data||[];_evs=evs;renderIncs();try{renderShaiFeed();}catch(e){}
  try{_shaiAutoReporte();}catch(e){}
