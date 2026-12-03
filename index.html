@@ -596,7 +596,8 @@ body{background:#080a0b}
     <section class="view" id="view-fabrica">
       <div class="phead"><div><h1>Fábrica</h1><p>La oficina de Cronos · cada sala una etapa, todas conectadas al cerebro</p></div><div class="when"><div class="d" id="fab_head">16 agentes · <b style="color:var(--esm)">0 trabajando</b></div><div class="t">corre en Opus · Fable</div></div></div>
       <div class="nowban idle" id="fab_now"></div>
-      <div class="office" id="office">
+      <div id="fab3d"></div>
+      <div class="office" id="office" style="display:none">
         <svg class="ocables" id="ocables" viewBox="0 0 184 100" preserveAspectRatio="none">
           <defs><filter id="oglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="0.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         </svg>
@@ -782,6 +783,9 @@ body{background:#080a0b}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="avatars.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="fabrica3d.js"></script>
 <script>
 (function(){
   try{const now=new Date();
@@ -849,6 +853,7 @@ function nav(v,el){
   document.querySelectorAll('.view').forEach(function(s){s.classList.remove('on');});
   var sec=document.getElementById('view-'+v);if(sec)sec.classList.add('on');
   document.querySelectorAll('.navitem').forEach(function(n){n.classList.toggle('on',n.getAttribute('data-v')===v);});
+  if(v==='fabrica'&&window.Fab3D){try{Fab3D.mount(document.getElementById('fab3d'));}catch(e){}}
   if(v==='fabrica'&&document.getElementById('fab-general')){document.getElementById('fab-general').classList.remove('hidden');document.getElementById('fab-detalle').classList.add('hidden');}
   window.scrollTo(0,0);
 }
@@ -1495,6 +1500,7 @@ async function fetchEvs(){
  try{renderProyectos();}catch(e){}
  try{fetchDec();}catch(e){}
  try{updateRooms();}catch(e){}
+ try{if(window.Fab3D)Fab3D.update(window._evsAll||_evs);}catch(e){}
  try{renderAhora();}catch(e){}
  if(!evs.length){el.innerHTML='<div class="inc-empty">Sin avisos todavía. Cuando un agente trabaje, lo ves acá.</div>';return;}
  el.innerHTML=evs.map(function(e){return '<div class="card rowcard" style="cursor:default"><div class="rc-top"><div><div class="rc-nm">'+_esc(e.proyecto)+' · '+_esc(e.etapa)+'</div><div class="rc-sub">'+_evAgo(e.created_at)+'</div></div>'+_evBadge(e.estado)+'</div>'+(e.mensaje?'<div class="rc-say">'+_esc(e.mensaje)+'</div>':'')+'</div>';}).join('');
