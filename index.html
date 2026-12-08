@@ -1062,12 +1062,15 @@ function renderIncs(){
 /* --- conexión a TU Supabase: las claves las pegás vos en la app y quedan en tu navegador (no se mandan a nadie) --- */
 var SUPA_URL='https://dgeoayqzunmxvqzicchl.supabase.co',SUPA_KEY='sb_publishable_NTrgigMgUAF-EgRAlsSrnA_FRTBhUT4';
 function _creds(){return {url:SUPA_URL,anon:SUPA_KEY};}
-/* --- entrada con código por email (Supabase Auth): te llega un código de 6 números al Gmail y listo --- */
+/* --- entrada con email + contraseña (Supabase Auth); el link por email queda de respaldo --- */
 function _loginHTML(paso,email){
  var ini='<div class="inc-empty" style="text-align:left;max-width:440px;margin:0 auto"><div style="font-weight:600;color:var(--texto);font-size:14px;margin-bottom:4px">Entrar a Cronos</div>';
- if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Te mandamos un link a tu email. Lo tocás y entrás.</div>'
-  +'<div class="nf"><label>Email</label><input id="lg_email" type="email" autocomplete="email" value="'+_esc(email||'')+'" placeholder="tu@gmail.com"></div>'
-  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="pedirCodigo()">Mandame el link</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';
+ if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Entrá con tu email y tu contraseña.</div>'
+  +'<div class="nf"><label>Email</label><input id="lg_email" type="email" autocomplete="username" value="'+_esc(email||'')+'" placeholder="tu@gmail.com"></div>'
+  +'<div class="nf"><label>Contraseña</label><input id="lg_pass" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key===\'Enter\')entrarConClave()"></div>'
+  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="entrarConClave()">Entrar</button>'
+  +'<button class="mbtn-gh" style="width:100%;margin-top:10px" onclick="pedirCodigo()">No me acuerdo: mandame un link al email</button>'
+  +'<div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';
  return ini+'<div style="margin-bottom:12px">Listo: revisá tu Gmail (<b>'+_esc(email)+'</b>) y tocá el link <b>Sign in</b>. Te trae de vuelta acá ya adentro.</div>'
   +'<div style="font-size:12px;color:var(--texto2,#8B949E)">Abrilo en este mismo navegador. Si no llega en 1 minuto, mirá en Spam.</div>'
   +'<button class="mbtn-gh" style="width:100%;margin-top:10px" onclick="initInc()">Mandar de nuevo</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';}
@@ -1080,6 +1083,13 @@ async function pedirCodigo(){var e=(document.getElementById('lg_email').value||'
  var r=await _supa.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
  if(r.error){er.textContent='No se pudo mandar: '+r.error.message;return;}
  _lgEmail=e;document.getElementById('gate_box').innerHTML=_loginHTML('codigo',e);}
+async function entrarConClave(){var e=(document.getElementById('lg_email').value||'').trim().toLowerCase(),pw=document.getElementById('lg_pass').value||'',er=document.getElementById('lg_err');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Poné un email válido.';return;}
+ if(!pw){er.textContent='Poné tu contraseña.';return;}
+ er.textContent='Entrando…';
+ var r=await _supa.auth.signInWithPassword({email:e,password:pw});
+ if(r.error){er.textContent='Email o contraseña incorrectos.';return;}
+ initInc();}
 async function verificarCodigo(){var c=(document.getElementById('lg_cod').value||'').replace(/\s/g,''),er=document.getElementById('lg_err');
  if(!/^\d{6,10}$/.test(c)){er.textContent='El código son solo números.';return;}
  er.textContent='Entrando…';
