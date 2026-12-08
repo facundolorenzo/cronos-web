@@ -515,6 +515,13 @@ body{background:#080a0b}
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#0a0b0c;display:flex;align-items:center;justify-content:center;padding:24px">
+ <div style="width:100%;max-width:420px">
+  <div style="font-family:'JetBrains Mono',monospace;letter-spacing:.35em;font-size:20px;color:#fff;text-align:center">CRONOS</div>
+  <div style="font-family:'JetBrains Mono',monospace;letter-spacing:.3em;font-size:11px;color:#34d399;text-align:center;margin:6px 0 28px">FÁBRICA</div>
+  <div id="gate_box"><div class="inc-empty" style="text-align:center">Cargando…</div></div>
+ </div>
+</div>
 <div class="shell">
 
   <!-- SIDEBAR -->
@@ -1065,12 +1072,14 @@ function _loginHTML(paso,email){
   +'<div style="font-size:12px;color:var(--texto2,#8B949E)">Abrilo en este mismo navegador. Si no llega en 1 minuto, mirá en Spam.</div>'
   +'<button class="mbtn-gh" style="width:100%;margin-top:10px" onclick="initInc()">Mandar de nuevo</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';}
 var _lgEmail='';
+function _mostrarGate(html){var g=document.getElementById('gate'),b=document.getElementById('gate_box');if(b&&html)b.innerHTML=html;if(g)g.style.display='flex';}
+function _ocultarGate(){var g=document.getElementById('gate');if(g)g.style.display='none';}
 async function pedirCodigo(){var e=(document.getElementById('lg_email').value||'').trim().toLowerCase(),er=document.getElementById('lg_err');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Poné un email válido.';return;}
  er.textContent='Mandando…';
  var r=await _supa.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
  if(r.error){er.textContent='No se pudo mandar: '+r.error.message;return;}
- _lgEmail=e;document.getElementById('inclist').innerHTML=_loginHTML('codigo',e);}
+ _lgEmail=e;document.getElementById('gate_box').innerHTML=_loginHTML('codigo',e);}
 async function verificarCodigo(){var c=(document.getElementById('lg_cod').value||'').replace(/\s/g,''),er=document.getElementById('lg_err');
  if(!/^\d{6,10}$/.test(c)){er.textContent='El código son solo números.';return;}
  er.textContent='Entrando…';
@@ -1564,11 +1573,12 @@ async function initInc(){
  var el=document.getElementById('inclist');if(!el)return;
  var c=_creds();
  if(!c.url||!c.anon){el.innerHTML=_setupHTML();return;}
- if(typeof window.supabase==='undefined'||!window.supabase.createClient){el.innerHTML='<div class="inc-empty">No cargó la librería de Supabase. Revisá tu conexión y recargá.</div>';return;}
+ if(typeof window.supabase==='undefined'||!window.supabase.createClient){_mostrarGate('<div class="inc-empty" style="text-align:center">No cargó la conexión. Revisá internet y recargá.</div>');return;}
  if(!_supa){try{_supa=window.supabase.createClient(c.url,c.anon,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});}catch(e){_supa=null;}}
- if(!_supa){el.innerHTML='<div class="inc-empty">No se pudo iniciar la conexión. Recargá la página.</div>';return;}
+ if(!_supa){_mostrarGate('<div class="inc-empty" style="text-align:center">No se pudo iniciar la conexión. Recargá la página.</div>');return;}
  var ses=await _supa.auth.getSession();
- if(!ses.data||!ses.data.session){if(_evTimer)clearInterval(_evTimer);el.innerHTML=_loginHTML('email','');return;}
+ if(!ses.data||!ses.data.session){if(_evTimer)clearInterval(_evTimer);_mostrarGate(_loginHTML('email',''));return;}
+ _ocultarGate();
  el.innerHTML='<div class="inc-empty" id="inc-empty">Conectando…</div>';
  fetchIncs();fetchEvs();
  if(_evTimer)clearInterval(_evTimer);
