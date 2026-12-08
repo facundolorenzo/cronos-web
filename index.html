@@ -1065,12 +1065,13 @@ function _creds(){return {url:SUPA_URL,anon:SUPA_KEY};}
 /* --- entrada con código por email (Supabase Auth): te llega un código de 6 números al Gmail y listo --- */
 function _loginHTML(paso,email){
  var ini='<div class="inc-empty" style="text-align:left;max-width:440px;margin:0 auto"><div style="font-weight:600;color:var(--texto);font-size:14px;margin-bottom:4px">Entrar a Cronos</div>';
- if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Te mandamos un link a tu email. Lo tocás y entrás.</div>'
+ if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Te mandamos un código de 6 números a tu email.</div>'
   +'<div class="nf"><label>Email</label><input id="lg_email" type="email" autocomplete="email" value="'+_esc(email||'')+'" placeholder="tu@gmail.com"></div>'
-  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="pedirCodigo()">Mandame el link</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';
- return ini+'<div style="margin-bottom:12px">Listo: revisá tu Gmail (<b>'+_esc(email)+'</b>) y tocá el link <b>Sign in</b>. Te trae de vuelta acá ya adentro.</div>'
-  +'<div style="font-size:12px;color:var(--texto2,#8B949E)">Abrilo en este mismo navegador. Si no llega en 1 minuto, mirá en Spam.</div>'
-  +'<button class="mbtn-gh" style="width:100%;margin-top:10px" onclick="initInc()">Mandar de nuevo</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';}
+  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="pedirCodigo()">Mandame el código</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';
+ return ini+'<div style="margin-bottom:12px">Revisá tu mail (<b>'+_esc(email)+'</b>) y poné el código. Si no llega en 1 minuto, mirá en Spam.</div>'
+  +'<div class="nf"><label>Código</label><input id="lg_cod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" onkeydown="if(event.key===\'Enter\')verificarCodigo()"></div>'
+  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="verificarCodigo()">Entrar</button>'
+  +'<button class="mbtn-gh" style="width:100%;margin-top:8px" onclick="initInc()">Mandar de nuevo</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';}
 var _lgEmail='';
 function _mostrarGate(html){var g=document.getElementById('gate'),b=document.getElementById('gate_box');if(b&&html)b.innerHTML=html;if(g)g.style.display='flex';}
 function _ocultarGate(){var g=document.getElementById('gate');if(g)g.style.display='none';}
