@@ -1062,7 +1062,7 @@ function renderIncs(){
 /* --- conexión a TU Supabase: las claves las pegás vos en la app y quedan en tu navegador (no se mandan a nadie) --- */
 var SUPA_URL='https://dgeoayqzunmxvqzicchl.supabase.co',SUPA_KEY='sb_publishable_NTrgigMgUAF-EgRAlsSrnA_FRTBhUT4';
 function _creds(){return {url:SUPA_URL,anon:SUPA_KEY};}
-/* --- entrada con email + contraseña (Supabase Auth); el link por email queda de respaldo --- */
+/* --- entrada con email + contraseña (Supabase Auth); el link por email queda de respaldo (v2) --- */
 function _loginHTML(paso,email){
  var ini='<div class="inc-empty" style="text-align:left;max-width:440px;margin:0 auto"><div style="font-weight:600;color:var(--texto);font-size:14px;margin-bottom:4px">Entrar a Cronos</div>';
  if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Entrá con tu email y tu contraseña.</div>'
