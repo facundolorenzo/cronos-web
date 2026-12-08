@@ -1053,7 +1053,31 @@ function renderIncs(){
  }).join('');
 }
 /* --- conexión a TU Supabase: las claves las pegás vos en la app y quedan en tu navegador (no se mandan a nadie) --- */
-function _creds(){try{return {url:localStorage.getItem('cronos_url')||'',anon:localStorage.getItem('cronos_anon')||''};}catch(e){return {url:'',anon:''};}}
+var SUPA_URL='https://dgeoayqzunmxvqzicchl.supabase.co',SUPA_KEY='sb_publishable_NTrgigMgUAF-EgRAlsSrnA_FRTBhUT4';
+function _creds(){return {url:SUPA_URL,anon:SUPA_KEY};}
+/* --- entrada con código por email (Supabase Auth): te llega un código de 6 números al Gmail y listo --- */
+function _loginHTML(paso,email){
+ var ini='<div class="inc-empty" style="text-align:left;max-width:440px;margin:0 auto"><div style="font-weight:600;color:var(--texto);font-size:14px;margin-bottom:4px">Entrar a Cronos</div>';
+ if(paso!=='codigo')return ini+'<div style="margin-bottom:12px">Te mandamos un código de 6 números a tu email.</div>'
+  +'<div class="nf"><label>Email</label><input id="lg_email" type="email" autocomplete="email" value="'+_esc(email||'')+'" placeholder="tu@gmail.com"></div>'
+  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="pedirCodigo()">Mandame el código</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';
+ return ini+'<div style="margin-bottom:12px">Revisá tu mail (<b>'+_esc(email)+'</b>) y poné el código.</div>'
+  +'<div class="nf"><label>Código</label><input id="lg_cod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></div>'
+  +'<button class="newbtn" style="width:100%;margin-top:6px" onclick="verificarCodigo()">Entrar</button>'
+  +'<button class="mbtn-gh" style="width:100%;margin-top:8px" onclick="initInc()">Usar otro email</button><div id="lg_err" style="color:var(--rojo);font-size:12px;margin-top:8px"></div></div>';}
+var _lgEmail='';
+async function pedirCodigo(){var e=(document.getElementById('lg_email').value||'').trim().toLowerCase(),er=document.getElementById('lg_err');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Poné un email válido.';return;}
+ er.textContent='Mandando…';
+ var r=await _supa.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}});
+ if(r.error){er.textContent='No se pudo mandar: '+r.error.message;return;}
+ _lgEmail=e;document.getElementById('inclist').innerHTML=_loginHTML('codigo',e);}
+async function verificarCodigo(){var c=(document.getElementById('lg_cod').value||'').replace(/\s/g,''),er=document.getElementById('lg_err');
+ if(!/^\d{6,10}$/.test(c)){er.textContent='El código son solo números.';return;}
+ er.textContent='Entrando…';
+ var r=await _supa.auth.verifyOtp({email:_lgEmail,token:c,type:'email'});
+ if(r.error){er.textContent='Código incorrecto o vencido. Pedí uno nuevo.';return;}
+ initInc();}
 function _setupHTML(){return '<div class="inc-empty" style="text-align:left;max-width:540px;margin:0 auto">'
  +'<div style="font-weight:600;color:var(--texto);font-size:14px;margin-bottom:4px">Conectá tu base (una sola vez)</div>'
  +'<div style="margin-bottom:12px">Pegá las dos claves de tu Supabase. Quedan guardadas en este navegador; no se mandan a nadie.</div>'
@@ -1066,11 +1090,12 @@ function guardarCreds(){var u=(document.getElementById('su_url').value||'').trim
  if(u.indexOf('http')!==0){e.textContent='La URL tiene que empezar con https://';return;}
  try{localStorage.setItem('cronos_url',u);localStorage.setItem('cronos_anon',a);}catch(x){}
  initInc();}
-function cambiarCreds(){try{localStorage.removeItem('cronos_url');localStorage.removeItem('cronos_anon');}catch(e){}_supa=null;initInc();}
+async function cambiarCreds(){try{if(_supa)await _supa.auth.signOut();}catch(e){}initInc();}
+var salirCronos=cambiarCreds;
 async function fetchIncs(){
  var r=await _supa.from('incubaciones').select('*').order('created_at',{ascending:false});
  var el=document.getElementById('inclist');
- if(r.error){if(el)el.innerHTML='<div class="inc-empty">No se pudo leer la base:<br><b>'+_esc(r.error.message)+'</b><br><br><button class="mbtn-gh" onclick="cambiarCreds()">Cambiar claves</button></div>';return;}
+ if(r.error){if(el)el.innerHTML='<div class="inc-empty">No se pudo leer la base:<br><b>'+_esc(r.error.message)+'</b><br><br><button class="mbtn-gh" onclick="cambiarCreds()">Salir y volver a entrar</button></div>';return;}
  _incs=r.data||[];renderIncs();try{renderTablero();}catch(e){}try{renderProyectos();}catch(e){}
 }
 /* --- CABLE: avisos en vivo de la fábrica (tabla eventos) --- */
@@ -1541,8 +1566,10 @@ async function initInc(){
  var c=_creds();
  if(!c.url||!c.anon){el.innerHTML=_setupHTML();return;}
  if(typeof window.supabase==='undefined'||!window.supabase.createClient){el.innerHTML='<div class="inc-empty">No cargó la librería de Supabase. Revisá tu conexión y recargá.</div>';return;}
- try{_supa=window.supabase.createClient(c.url,c.anon);}catch(e){_supa=null;}
- if(!_supa){el.innerHTML=_setupHTML();return;}
+ if(!_supa){try{_supa=window.supabase.createClient(c.url,c.anon,{auth:{persistSession:true,autoRefreshToken:true}});}catch(e){_supa=null;}}
+ if(!_supa){el.innerHTML='<div class="inc-empty">No se pudo iniciar la conexión. Recargá la página.</div>';return;}
+ var ses=await _supa.auth.getSession();
+ if(!ses.data||!ses.data.session){if(_evTimer)clearInterval(_evTimer);el.innerHTML=_loginHTML('email','');return;}
  el.innerHTML='<div class="inc-empty" id="inc-empty">Conectando…</div>';
  fetchIncs();fetchEvs();
  if(_evTimer)clearInterval(_evTimer);
