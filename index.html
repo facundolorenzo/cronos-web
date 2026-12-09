@@ -512,6 +512,41 @@ body{background:#080a0b}
 .term.espera::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;box-shadow:inset 0 0 0 2px rgba(224,166,78,.85),inset 0 0 60px rgba(224,166,78,.14);animation:luzA 2.4s ease-in-out infinite}
 .term.espera .tc{border-color:#E0A64E!important}
 @keyframes luzA{0%,100%{opacity:.9}50%{opacity:.08}}
+
+/* ===== Cronos nuevo (8/12): chat, tarjetas de proyecto, te necesita, página de proyecto ===== */
+.crchat{display:flex;flex-direction:column;gap:12px}
+.crmsgs{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding:4px 2px}
+.crvacio{color:var(--mut);font-size:13.5px;line-height:1.5}.crvacio b{color:var(--texto);font-weight:500}
+.crm{max-width:80%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.5;white-space:normal}
+.crm.yo{align-self:flex-end;background:rgba(53,210,154,.14);border-bottom-right-radius:5px}
+.crm.el{align-self:flex-start;background:rgba(255,255,255,.045);border-bottom-left-radius:5px}
+.crm .w{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--mut2);margin-bottom:4px}
+.crm.pensando{color:var(--mut);font-style:italic}
+.crin{display:flex;gap:10px;align-items:flex-end}
+.crin textarea{flex:1;resize:none;min-height:46px;max-height:140px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;color:var(--texto);font-family:inherit;font-size:14px;padding:12px 15px;outline:none}
+.crin textarea:focus{border-color:rgba(53,210,154,.4)}
+.pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.pjc{cursor:pointer;display:flex;flex-direction:column;gap:0}.pjc:hover{border-color:rgba(53,210,154,.35)}
+.pjc .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pjc .nom{font-family:'JetBrains Mono',monospace;font-size:16px;letter-spacing:.14em;font-weight:500}
+.pjchip{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pjchip.v{color:var(--esmb);border-color:rgba(53,210,154,.35)}.pjchip.a{color:var(--amber);border-color:rgba(224,166,78,.45)}.pjchip.f{color:#9fb8ae;border-color:rgba(159,184,174,.35)}
+.pjbar{display:flex;gap:6px;margin:16px 0 6px}.pjbar i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.07)}.pjbar i.ok{background:var(--esm)}.pjbar i.now{background:linear-gradient(90deg,var(--esm),rgba(53,210,154,.22))}
+.pjbn{display:flex;justify-content:space-between;font-size:10px;color:var(--mut2);font-family:'JetBrains Mono',monospace}
+.pjl{font-size:13.5px;margin-top:14px;line-height:1.45}.pjl span{color:var(--mut)}
+.pjn{margin-top:10px;font-size:12.5px;display:flex;gap:8px;align-items:center;color:var(--mut)}.pjn.a{color:var(--amber)}
+.pjn i{width:7px;height:7px;border-radius:50%;background:var(--mut2);flex:0 0 auto}.pjn.a i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.tnav{display:flex;gap:16px;align-items:flex-start;border-color:rgba(224,166,78,.35);border-left:3px solid var(--amber)}
+.tnav .q{font-size:16px;font-weight:600;margin:5px 0 6px}.tnav .c{font-size:13.5px;color:var(--mut);line-height:1.5}
+.tnops{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.pjsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pjst{border:1px solid var(--line);border-radius:14px;padding:13px 14px}.pjst .n{font-size:13.5px;font-weight:600}.pjst .d{font-size:11.5px;color:var(--mut);margin-top:3px}
+.pjst.ok{border-color:rgba(53,210,154,.3)}.pjst.now{border-color:var(--esm);background:rgba(53,210,154,.07)}
+.pjcols{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+@media(max-width:900px){.pjcols{grid-template-columns:1fr}.pjsteps{grid-template-columns:1fr}}
+.pjtl{display:flex;flex-direction:column}.pjtl div.r{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.pjtl div.r:last-child{border:none}.pjtl .t{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut2);width:74px;flex:0 0 auto;padding-top:2px}.pjtl .w{color:var(--mut);font-size:11.5px}
+.pjsel{display:flex;gap:6px;margin-bottom:8px}.pjsel button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 12px;font-family:inherit;font-size:12px;cursor:pointer}.pjsel button.on{border-color:var(--esm);color:var(--esmb)}
 </style>
 </head>
 <body>
@@ -527,14 +562,12 @@ body{background:#080a0b}
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="logo"><div class="lt">CRONOS</div><div class="ls">Fábrica</div></div>
-    <div class="navitem on" data-v="tablero" onclick="nav('tablero',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tablero</div>
-    <div class="navitem" data-v="decisiones" onclick="nav('decisiones',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Decisiones<span id="dec_badge" style="display:none;margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--rojo);color:#0A0C0D;font-size:11px;font-weight:700;align-items:center;justify-content:center"></span></div>
-    <div class="navitem" data-v="envivo" onclick="nav('envivo',this);_vivoAbrir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>En vivo<span id="vivo_dot" style="display:none;margin-left:auto;width:8px;height:8px;border-radius:4px;background:var(--esm);box-shadow:0 0 10px var(--esm)"></span></div>
-    <div class="navitem" data-v="fabrica" onclick="nav('fabrica',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Fábrica</div>
-    <div class="navitem" data-v="incubacion" onclick="nav('incubacion',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.8.7-1 1.2-1 2.5H9c0-1.3-.2-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg>Incubación</div>
+    <div class="navitem on" data-v="tablero" onclick="nav('tablero',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Cronos</div>
+    <div class="navitem" data-v="decisiones" onclick="nav('decisiones',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Te necesita<span id="dec_badge" style="display:none;margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--rojo);color:#0A0C0D;font-size:11px;font-weight:700;align-items:center;justify-content:center"></span></div>
     <div class="navitem" data-v="proyectos" onclick="nav('proyectos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Proyectos</div>
-    <div class="navitem" data-v="clientes" onclick="nav('clientes',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 8a3 3 0 0 1 0 6M21 20c0-2-1.3-3.5-3-4.3"/></svg>Clientes</div>
-    <div class="navitem" data-v="salud" onclick="nav('salud',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l2 5 4-12 2 7h6"/></svg>Salud</div>
+    <div class="navitem" data-v="fabrica" onclick="nav('fabrica',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Fábrica</div>
+    <div class="navitem" data-v="envivo" onclick="nav('envivo',this);_vivoAbrir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>En vivo<span id="vivo_dot" style="display:none;margin-left:auto;width:8px;height:8px;border-radius:4px;background:var(--esm);box-shadow:0 0 10px var(--esm)"></span></div>
+    <div class="navitem" data-v="incubacion" onclick="nav('incubacion',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.8.7-1 1.2-1 2.5H9c0-1.3-.2-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg>Incubación · diseño</div>
 
     <div class="shaibox">
       <div class="ntag">Núcleo · Shai</div>
@@ -556,36 +589,22 @@ body{background:#080a0b}
 
     <!-- ===== TABLERO ===== -->
     <section class="view on" id="view-tablero">
-      <div class="phead"><div><h1>Tablero</h1><p>Qué está pasando en la fábrica</p></div><div class="when"><div class="d" id="tdate">—</div><div class="t"><span id="ttime">—</span> · <span class="dot">en vivo</span></div></div></div>
-      <div class="nowban idle" id="tb_now"></div>
+      <div class="phead"><div><h1 id="cr_hola">Cronos</h1><p id="cr_resumen">La fábrica · tus proyectos</p></div><div class="when"><div class="d" id="tdate">—</div><div class="t"><span id="ttime">—</span> · <span class="dot">en vivo</span></div></div></div>
       <div id="tb_dec"></div>
-      <div class="kpis" id="tb_kpis"></div>
-      <div class="zonas" id="tb_zonas"></div>
-      <div class="analytics">
-        <div class="card">
-          <div class="ct"><span>Situaciones</span> <span class="q">· ahora</span></div>
-          <div id="tb_sit"></div>
-        </div>
-        <div class="card">
-          <div class="ct"><span>Te esperan</span> <span class="q">· tu OK</span></div>
-          <div id="tb_te"></div>
-        </div>
+      <div class="card crchat">
+        <div class="ct"><span>Hablá con Cronos</span> <span class="q">· le pedís cosas a la fábrica: arrancar un proyecto, cómo va algo</span></div>
+        <div class="crmsgs" id="cr_msgs"><div class="crvacio">Escribile como le hablás a una persona. Por ejemplo: <b>«Horus está en Descargas, arrancalo»</b> o <b>«¿cómo va JAQUE?»</b></div></div>
+        <div class="crin"><textarea id="cr_in" rows="1" placeholder="Escribile a Cronos…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();crEnviar();}"></textarea><button class="newbtn" onclick="crEnviar()">Mandar</button></div>
       </div>
-      <div class="extras">
-        <div class="card">
-          <div class="ct"><span>Rendimiento de agentes</span> <span class="q">· a la primera</span></div>
-          <div id="tb_rend"></div>
-        </div>
-        <div class="card">
-          <div class="ct"><span>Consumo</span> <span class="q">· esta semana</span></div>
-          <div id="tb_cons"></div>
-        </div>
-      </div>
+      <div class="ct" style="margin-top:6px"><span>Proyectos</span> <span class="q" id="cr_pcnt"></span></div>
+      <div class="pjgrid" id="cr_proys"><div class="inc-empty">Cargando…</div></div>
+      <div id="tb_now" style="display:none"></div>
     </section>
 
     <!-- ===== FÁBRICA ===== -->
     <section class="view" id="view-decisiones">
-      <div class="phead"><div><h1 id="dec_h1">Decisiones</h1><p>Lo que la fábrica necesita que elijas. Tocás y sigue sola. <button class="mbtn-gh" style="margin-left:8px;padding:6px 14px;font-size:13px" onclick="_decEjemplo()" id="dec_ej_btn">Ver un ejemplo</button> <button class="mbtn-gh" style="margin-left:4px;padding:6px 14px;font-size:13px" onclick="_senalPermiso()" id="senal_btn">🔔 Avisarme en la compu</button></p></div><div class="when"><div class="d" id="dec_cnt">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
+      <div class="phead"><div><h1 id="dec_h1">Te necesita</h1><p>Solo lo que espera tu respuesta. Cuando respondés o lo archivás, se va. <button class="mbtn-gh" style="margin-left:8px;padding:6px 14px;font-size:13px" onclick="_decEjemplo()" id="dec_ej_btn">Ver un ejemplo</button> <button class="mbtn-gh" style="margin-left:4px;padding:6px 14px;font-size:13px" onclick="_senalPermiso()" id="senal_btn">🔔 Avisarme en la compu</button></p></div><div class="when"><div class="d" id="dec_cnt">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
+      <div id="tn_avisos" style="display:flex;flex-direction:column;gap:14px"></div>
       <div id="dec_list" style="display:flex;flex-direction:column;gap:18px"><div class="inc-empty">Cargando…</div></div>
       <div id="dec_send"></div>
       <div id="dec_hechas"></div>
@@ -642,8 +661,11 @@ body{background:#080a0b}
 
     <!-- ===== PROYECTOS ===== -->
     <section class="view" id="view-proyectos">
-      <div class="phead"><div><h1>Proyectos</h1><p>Lo que se está construyendo ahora</p></div><div class="when"><div class="d" id="proy_cnt">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
-      <div class="list" id="proy_list"><div class="inc-empty">Cargando…</div></div>
+      <div id="pj_lista">
+        <div class="phead"><div><h1>Proyectos</h1><p>Cada proyecto con su etapa. Tocá uno para ver todo.</p></div><div class="when"><div class="d" id="proy_cnt">—</div><div class="t"><span class="dot">en vivo</span></div></div></div>
+        <div class="pjgrid" id="proy_list"><div class="inc-empty">Cargando…</div></div>
+      </div>
+      <div id="pj_det" style="display:none"></div>
     </section>
 
     <!-- ===== CLIENTES ===== -->
@@ -873,6 +895,8 @@ function nav(v,el){
   document.querySelectorAll('.navitem').forEach(function(n){n.classList.toggle('on',n.getAttribute('data-v')===v);});
   if(v==='fabrica'&&window.Fab3D){try{Fab3D.mount(document.getElementById('fab3d'));}catch(e){}}
   if(v==='fabrica'&&document.getElementById('fab-general')){document.getElementById('fab-general').classList.remove('hidden');document.getElementById('fab-detalle').classList.add('hidden');}
+  if(v==='tablero'){try{cargarCronos();}catch(e){}}
+  if(v==='proyectos'&&(el||!_pjAbierto)){try{cerrarProy();}catch(e){}}
   window.scrollTo(0,0);
 }
 function tgAg(b){var z=b.closest('.zhead'),p=z.nextElementSibling;if(p&&p.classList.contains('agents')){p.classList.toggle('open');b.classList.toggle('open');}}
@@ -1177,7 +1201,7 @@ async function fetchDec(){
  if(!_supa)return;
  var r=await _supa.from('mensajes').select('proyecto,rol,texto,created_at').order('created_at',{ascending:false}).limit(80);
  if(r.error)return;
- var ms=r.data||[],resp={},hechas=[],pend=[],visto={};
+ var ms=(r.data||[]).filter(function(m){return !/^CRONOS$/i.test(m.proyecto);}),resp={},hechas=[],pend=[],visto={};
  ms.forEach(function(m){if(m.rol!=='facu')return;var t=String(m.texto||''),re=/DECISI[OÓ]N\s+([^\s:]+):\s*([^\n]*)/gi,d,algo=false;var grp=[];while((d=re.exec(t))){algo=true;resp[m.proyecto+'/'+d[1]]=1;grp.push({id:d[1],r:String(d[2])});}if(grp.length)hechas.push({proy:m.proyecto,grupo:grp,t:m.created_at});
   var cab=t.replace(/^@\w+\s*/,'');if(algo||!/^APRUEBO/i.test(cab))return;
   var items=cab.split('\n').map(function(l){var x=/^\s*\d+[.)]\s*(.+)$/.exec(l);return x?x[1]:null;}).filter(Boolean);
@@ -1222,13 +1246,14 @@ function _muestraHTML(o){var mu=o.muestra||{};
 }
 function renderDec(){
  var P=_decDemo?_DEC_DEMO:_dec.pend,n=P.length;
- var b=document.getElementById('dec_badge');if(b){b.style.display=_dec.pend.length?'inline-flex':'none';b.textContent=_dec.pend.length;}
- var cnt=document.getElementById('dec_cnt');if(cnt)cnt.textContent=n?(n+' te espera'+(n>1?'n':'')):'al día';
- var h1=document.getElementById('dec_h1');if(h1)h1.textContent=n?('Te espera'+(n>1?'n ':' ')+n+' decisi'+(n>1?'ones':'ón')):'Decisiones';
+ try{renderTablero();}catch(x){}
+ try{var _tot=_todosAvisos().length+_dec.pend.length;var _c=document.getElementById('dec_cnt');if(_c)_c.textContent=_tot?(_tot+' te espera'+(_tot>1?'n':'')):'al día';}catch(x){}
+ 
+ var h1=document.getElementById('dec_h1');if(h1)h1.textContent='Te necesita';
  var tb=document.getElementById('tb_dec');var nReal=_dec.pend.length;try{_senalDec(nReal);}catch(x){}
  if(tb)tb.innerHTML=(nReal&&!_decDemo)?'<div onclick="nav(\'decisiones\')" style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 22px;border-radius:16px;border:1px solid rgba(224,166,78,.45);background:rgba(224,166,78,.08)"><span style="width:10px;height:10px;border-radius:5px;background:var(--amber);box-shadow:0 0 12px var(--amber)"></span><span style="flex:1 1 260px;font-size:15px"><b>'+_esc(P[0].proy)+'</b>: la fábrica espera '+n+' decisi'+(n>1?'ones tuyas':'ón tuya')+'. Tocá y sigue sola.</span><span style="font-weight:700;color:var(--amber)">Decidir ahora →</span></div>':'';
  var L=document.getElementById('dec_list');if(!L)return;
- if(!n){L.innerHTML='<div class="inc-empty">Nada te espera. Cuando la fábrica necesite que elijas algo, aparece acá y Shai te avisa.<br><br>Tocá <b>Ver un ejemplo</b> arriba para ver cómo se ve.</div>';}
+ if(!n){L.innerHTML=_todosAvisos().length?'':'<div class="inc-empty">Nada te espera. Cuando la fábrica necesite algo de vos, aparece acá.</div>';}
  else L.innerHTML=P.map(function(d,i){
   var k=d.proy+'/'+d.id,sel=_decSel[k];
   var head='<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:.16em;color:var(--mut)">'+_esc(String(d.proy).toUpperCase())+' · '+(i+1)+' DE '+n+(d.tema?' · '+_esc(String(d.tema).toUpperCase()):'')+'</div>'
@@ -1590,7 +1615,7 @@ async function initInc(){
  if(!ses.data||!ses.data.session){if(_evTimer)clearInterval(_evTimer);_mostrarGate(_loginHTML('email',''));return;}
  _ocultarGate();
  el.innerHTML='<div class="inc-empty" id="inc-empty">Conectando…</div>';
- fetchIncs();fetchEvs();
+ fetchIncs();fetchEvs();try{cargarCronos();}catch(e){}
  if(_evTimer)clearInterval(_evTimer);
  _evTimer=setInterval(function(){fetchIncs();fetchEvs();if(_chatProy&&document.getElementById('incmodal').classList.contains('open'))cargarChat(_chatProy);},20000);
 }
@@ -1601,25 +1626,81 @@ var ZONAS=[{z:'12',n:'Incubación',s:'entra toda idea',ag:[['Mateo','Incubador']
  {z:'6',n:'Construcción',s:'coders · verificadoras',ag:[['Marvin','Coder'],['Kevin','Coder'],['Rajesh','Coder'],['Margaret','Verifica'],['Olga','Verifica'],['Agatha','Verifica']],re:/^(marvin|kevin|rajesh|margaret|olga|agatha|coder|verif|dis-)/i},
  {z:'9',n:'Cierre',s:'seguridad · PR · salud',ag:[['Igor','Seguridad'],['Tony','Salud'],['Entrega','PR']],re:/^(igor|seguridad|tony|pr|entrega)/i}];
 function _tbEst(e){return e.estado==='esperando_ok'?['esp','Te espera']:e.estado==='error'?['stop','Problema']:(e.estado==='terminado'||e.estado==='aprobado')?['ok','Hecho']:['ok','Trabajando'];}
-function renderTablero(){
- var k=document.getElementById('tb_kpis');if(!k)return;
- var evs=_evs||[],incs=_incs||[];
- var esp=evs.filter(function(e){return e.estado==='esperando_ok';}),err=evs.filter(function(e){return e.estado==='error';});
- var proys={};evs.forEach(function(e){proys[e.proyecto]=1;});
- var ult=evs[0];
- k.innerHTML=[['Proyectos',Object.keys(proys).length||incs.length||0,'con actividad'],['Te esperan',esp.length+((_dec&&_dec.pend)||[]).filter(function(d){return d.tema==='freno';}).length,'avisos sin tu OK'],['Frenos',err.length,'problemas abiertos'],['Último aviso',ult?_evAgo(ult.created_at):'—',ult?_esc(ult.proyecto+' · '+ult.etapa):'sin actividad'],['Costo','—','lo mide tu plan Max']].map(function(x){return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+x[1]+'</div><div class="kd">'+x[2]+'</div></div>';}).join('');
- document.getElementById('tb_zonas').innerHTML=ZONAS.map(function(z){
-  var mios=evs.filter(function(e){return z.re.test(e.etapa||'');}).slice(0,4);
-  if(z.z==='12'&&!mios.length)mios=incs.slice(0,3).map(function(i){return {proyecto:i.nombre,etapa:'Etapa '+(i.etapa||0),estado:'trabajando',mensaje:i.nota||'',created_at:i.updated_at||i.created_at||new Date().toISOString()};});
-  var hl=mios.length?mios.map(function(e,i){var st=_tbEst(e);return '<div class="hl'+(i===0?' first':'')+'" style="cursor:pointer" onclick="shaiAbrir(\''+_esc(e.proyecto)+'\')"><span class="d '+st[0]+'"></span><div class="b"><div class="n">'+_esc(e.proyecto)+' · '+_esc(e.etapa)+'</div><div class="s">'+_esc(_shaiCorto(e.mensaje||'',70))+'</div></div><span class="ec'+(st[0]==='esp'?' esp':st[0]==='ok'?' go':'')+'">'+st[1]+'</span></div>';}).join(''):'<div class="hl first"><span class="d"></span><div class="b"><div class="n" style="color:var(--mut)">Sin actividad</div><div class="s">cuando un agente trabaje, aparece acá</div></div></div>';
-  return '<div class="card"><div class="zhead"><div class="znum">Zona '+z.z+'</div><div class="zmeta"><div class="zname">'+z.n+'</div><div class="zsub">'+z.s+'</div></div><button class="agbtn" onclick="tgAg(this)"><span class="agn">'+z.ag.length+'</span> agentes <span class="chev">▾</span></button></div><div class="agents">'+z.ag.map(function(a){return '<div class="agent"><span class="ava">'+a[0][0]+'</span><div class="b"><div class="an">'+a[0]+'</div><div class="ar">'+a[1]+'</div></div></div>';}).join('')+'</div>'+hl+'</div>';
- }).join('');
- var tot=evs.length,ok=evs.filter(function(e){return e.estado==='trabajando'||e.estado==='terminado'||e.estado==='aprobado';}).length;
- document.getElementById('tb_sit').innerHTML=tot?'<div class="legend"><div class="leg"><span class="ld" style="background:#35D29A"></span><span class="lt">Trabajando / hecho</span><span class="lv">'+ok+'</span></div><div class="leg"><span class="ld" style="background:#E0A64E"></span><span class="lt">Te esperan</span><span class="lv">'+esp.length+'</span></div><div class="leg"><span class="ld" style="background:#E8695C"></span><span class="lt">Problemas</span><span class="lv">'+err.length+'</span></div></div><div style="font-size:11px;color:var(--mut);margin-top:8px">últimos '+tot+' avisos</div>':'<div style="color:var(--mut);font-size:12px">Sin datos todavía.</div>';
- document.getElementById('tb_te').innerHTML=esp.length?esp.slice(0,4).map(function(e){return '<div class="te"><span class="d"></span><div class="b"><div class="n">'+_esc(e.proyecto)+' · '+_esc(e.etapa)+'</div><div class="s">'+_esc(_shaiCorto(e.mensaje||'',80))+'</div></div><div class="btn" onclick="_irDecisiones()">Ver y decidir</div></div>';}).join(''):'<div style="color:var(--mut);font-size:12px">Nada pendiente. La fábrica sigue sola.</div>';
- document.getElementById('tb_rend').innerHTML='<div style="color:var(--mut);font-size:12px">Se calcula con los veredictos de la fábrica (a la primera vs rebotes). Todavía no hay suficientes para mostrar un porcentaje honesto.</div>';
- document.getElementById('tb_cons').innerHTML='<div class="money">—</div><div class="subn">El gasto lo mide tu plan Max (claude.ai → Uso). El panel no lo ve todavía.</div>';
+/* ===== CRONOS (8/12): proyectos, avisos reales y chat con la fábrica ===== */
+var _NO_PROY=/^(CRONOS|EJEMPLO|PRUEBA)$/i;
+var _RUIDO=/^(Te dejo un mensaje en el panel|Respondiste desde el panel|Respondió en el panel|Te pregunta algo en el panel|Terminó y dejó su resumen|Archivado por Facu)/i;
+var _RE_CONS=/(klaus|planificador|coder|verific|marvin|kevin|rajesh|margaret|olga|agatha|C-\d)/i,_RE_CIERRE=/(igor|seguridad|cierre|tony|salud)/i;
+function _proyectos(){
+ var evs=window._evsAll||_evs||[],por={};
+ function P(n){var k=String(n||'').toUpperCase();if(!k||_NO_PROY.test(k))return null;return por[k]=por[k]||{n:k,evs:[],inc:null};}
+ evs.forEach(function(e){var p=P(e.proyecto);if(p)p.evs.push(e);});
+ (_incs||[]).forEach(function(i){var p=P(i.nombre);if(p&&!p.inc)p.inc=i;});
+ return Object.keys(por).map(function(k){var p=por[k],evs=p.evs;
+  var fin=evs.find(function(e){return e.etapa==='PROYECTO';});p.terminado=!!(fin&&fin.estado==='terminado');
+  p.fase=evs.some(function(e){return _RE_CIERRE.test(e.etapa||'');})?2:evs.some(function(e){return _RE_CONS.test(e.etapa||'');})?1:0;
+  if(p.terminado)p.fase=3;
+  p.avisos=_avisosDe(p.n);
+  p.decs=((_dec&&_dec.pend)||[]).filter(function(d){return String(d.proy).toUpperCase()===p.n;});
+  var util=evs.filter(function(e){return !_RUIDO.test(e.mensaje||'')&&e.etapa!=='PROYECTO';});p.ult=util[0]||evs[0]||null;
+  var ultT=evs[0]?new Date(evs[0].created_at).getTime():0;
+  p.estado=p.terminado?'fin':(p.avisos.length||p.decs.length)?'nec':(evs[0]&&evs[0].estado==='trabajando'&&Date.now()-ultT<2*3600e3)?'trab':(p.inc&&!evs.length)?'inc':'pausa';
+  p.orden=ultT||(p.inc?new Date(p.inc.created_at).getTime():0);return p;})
+ .sort(function(a,b){var r={nec:0,trab:1,inc:2,pausa:3,fin:4};return (r[a.estado]-r[b.estado])||(b.orden-a.orden);});
 }
+/* Un aviso es real si lo último de ese agente en ese proyecto es "te espera" y tiene menos de 7 días. Se va si respondés o lo archivás. */
+function _avisosDe(proy){
+ var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),visto={},out=[];
+ evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
+ return out;
+}
+function _todosAvisos(){var out=[];_proyectos().forEach(function(p){p.avisos.forEach(function(e){out.push(e);});});return out;}
+var _FASES=['Incubación','Construcción','Cierre'];
+function _chipPj(p){return p.estado==='fin'?'<span class="pjchip f">TERMINADO</span>':p.estado==='nec'?'<span class="pjchip a">TE NECESITA</span>':p.estado==='trab'?'<span class="pjchip v">TRABAJANDO</span>':p.estado==='inc'?'<span class="pjchip v">INCUBANDO</span>':'<span class="pjchip">EN PAUSA</span>';}
+function _cardPj(p){
+ var bar=_FASES.map(function(f,i){return '<i class="'+(i<p.fase?'ok':i===p.fase?'now':'')+'"></i>';}).join('');
+ var u=p.ult,lin=u?_esc(_shaiCorto(u.mensaje||u.estado,90))+' · <span>'+_esc(_evAgo(u.created_at))+'</span>':(p.inc?'Idea cargada · <span>'+_esc(_evAgo(p.inc.created_at))+'</span>':'<span>Sin actividad todavía</span>');
+ var nec=p.decs.length?'<div class="pjn a"><i></i>Te necesita: '+_esc(_shaiCorto(p.decs[0].pregunta||'una decisión',70))+'</div>':p.avisos.length?'<div class="pjn a"><i></i>Te necesita: '+_esc(_shaiCorto(p.avisos[0].etapa+' — '+(_RUIDO.test(p.avisos[0].mensaje||'')?'te dejó un mensaje':p.avisos[0].mensaje||''),70))+'</div>':'<div class="pjn"><i></i>'+(p.estado==='fin'?'Terminado':'No te necesita')+'</div>';
+ return '<div class="card pjc" onclick="abrirProy(\''+_esc(p.n)+'\')"><div class="top"><span class="nom">'+_esc(p.n)+'</span>'+_chipPj(p)+'</div><div class="pjbar">'+bar+'</div><div class="pjbn">'+_FASES.map(function(f){return '<span>'+f+'</span>';}).join('')+'</div><div class="pjl">'+lin+'</div>'+nec+'</div>';
+}
+function renderTablero(){
+ var L=document.getElementById('cr_proys');if(!L)return;
+ var ps=_proyectos(),nec=_todosAvisos().length+((_dec&&_dec.pend)||[]).length,trab=ps.filter(function(p){return p.estado==='trab';}).length;
+ var h=new Date().getHours();_set('cr_hola',(h<12?'Buen día':h<19?'Buenas tardes':'Buenas noches')+', Facu');
+ _set('cr_resumen',ps.length+' proyecto'+(ps.length===1?'':'s')+' · '+(nec?nec+' cosa'+(nec>1?'s':'')+' te necesita'+(nec>1?'n':''):'nada te necesita')+' · '+(trab?'la fábrica está trabajando':'la fábrica está quieta'));
+ _set('cr_pcnt',ps.length?'· '+ps.length:'');
+ L.innerHTML=ps.length?ps.map(_cardPj).join(''):'<div class="inc-empty">Todavía no hay proyectos. Pedíselo a Cronos en el chat de arriba.</div>';
+ try{renderProyectos();}catch(e){}
+ try{_renderAvisos();}catch(e){}
+}
+function _renderAvisos(){
+ var el=document.getElementById('tn_avisos');var av=_todosAvisos();
+ var b=document.getElementById('dec_badge'),n=av.length+((_dec&&_dec.pend)||[]).length;if(b){b.style.display=n?'inline-flex':'none';b.textContent=n;}
+ if(!el)return;
+ el.innerHTML=av.map(function(e,i){return '<div class="card tnav"><div style="flex:1;min-width:0"><div class="lbl" style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--mut)">'+_esc(String(e.proyecto).toUpperCase())+' · '+_esc(e.etapa)+' · '+_esc(_evAgo(e.created_at))+'</div><div class="q" id="tnq_'+i+'">'+_esc(_RUIDO.test(e.mensaje||'')?'Te dejó un mensaje':_shaiCorto(e.mensaje||'Te espera',140))+'</div><div class="c" id="tnc_'+i+'"></div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="abrirProy(\''+_esc(String(e.proyecto).toUpperCase())+'\')">Ver y responder</button><button class="mbtn-gh" onclick="archivarAviso('+i+')">Ya está · archivar</button></div></div></div>';}).join('');
+ av.forEach(function(e,i){_ultMsg(e.proyecto).then(function(m){var c=document.getElementById('tnc_'+i);if(c&&m)c.textContent='Último mensaje ('+_evAgo(m.created_at)+'): '+_shaiCorto(m.texto,220);});});
+}
+var _ultCache={};
+async function _ultMsg(proy){if(!_supa)return null;var k=proy,c=_ultCache[k];if(c&&Date.now()-c.t<60000)return c.m;
+ try{var r=await _supa.from('mensajes').select('texto,created_at,rol').eq('proyecto',proy).neq('rol','facu').order('created_at',{ascending:false}).limit(1);var m=r.data&&r.data[0]||null;_ultCache[k]={t:Date.now(),m:m};return m;}catch(e){return null;}}
+async function archivarAviso(i){var e=_todosAvisos()[i];if(!e||!_supa)return;
+ var r=await _supa.from('eventos').insert({proyecto:e.proyecto,etapa:e.etapa,estado:'aprobado',mensaje:'Archivado por Facu desde el panel'});
+ if(r.error){alert('No se pudo archivar: '+r.error.message);return;}fetchEvs();}
+/* --- chat con Cronos (tabla mensajes, proyecto CRONOS; el cable lo manda a la carpeta Cronos) --- */
+var _crTimer=null;
+async function cargarCronos(){
+ var el=document.getElementById('cr_msgs');if(!el||!_supa)return;
+ var r=await _supa.from('mensajes').select('*').eq('proyecto','CRONOS').order('created_at',{ascending:false}).limit(30);if(r.error||!r.data)return;
+ var ms=r.data.reverse();if(!ms.length)return;
+ var abajo=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+ var ultimo=ms[ms.length-1],espera=ultimo.rol==='facu';
+ el.innerHTML=ms.map(function(m){var yo=m.rol==='facu';return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?'':'<div class="w">CRONOS · '+_esc(_evAgo(m.created_at))+'</div>')+(yo?_esc(m.texto):_mdLite(String(m.texto||'')))+'</div>';}).join('')
+  +(espera?'<div class="crm el pensando">'+(ultimo.estado==='pendiente'?'Esperando al cable… (tu compu tiene que estar prendida)':'Cronos está trabajando en lo que le pediste…')+'</div>':'');
+ if(abajo||espera)el.scrollTop=el.scrollHeight;
+ clearTimeout(_crTimer);_crTimer=setTimeout(function(){var v=document.getElementById('view-tablero');if(v&&v.classList.contains('on'))cargarCronos();},espera?6000:20000);
+}
+async function crEnviar(){var t=document.getElementById('cr_in'),txt=(t.value||'').trim();if(!txt||!_supa)return;
+ t.value='';var r=await _supa.from('mensajes').insert({proyecto:'CRONOS',rol:'facu',texto:txt,estado:'pendiente'});
+ if(r.error){alert('No se pudo mandar: '+r.error.message);t.value=txt;return;}cargarCronos();}
 /* --- SHAI: reporte real, feed real, aprobar y voz --- */
 var _shaiAutoHecho=false;
 function _shaiAutoReporte(){
@@ -1654,7 +1735,7 @@ window._shaiReporte=async function(){
   var ult='',ultT=null;try{var m=await _supa.from('mensajes').select('texto,created_at,rol').eq('proyecto',p).neq('rol','facu').order('created_at',{ascending:false}).limit(1);if(m.data&&m.data[0]){ult=m.data[0].texto;ultT=m.data[0].created_at;}}catch(x){}
   if(ult)linea+=' Último reporte ('+_evAgo(ultT)+'): «'+_esc(_shaiCorto(ult,160))+'»';
   partes.push(linea);voz.push(p+': '+quien+' '+est+'. '+(ult?'El director dice: '+_shaiCorto(ult,220):''));
-  if(e.estado==='esperando_ok')botones+='<button class="rep-btn" style="margin-top:8px;background:linear-gradient(135deg,#35D29A,#2BAF80);color:#06130d;border:0" onclick="_irDecisiones()">Ver y decidir en Decisiones →</button>';
+  if(e.estado==='esperando_ok')botones+='<button class="rep-btn" style="margin-top:8px;background:linear-gradient(135deg,#35D29A,#2BAF80);color:#06130d;border:0" onclick="_irDecisiones()">Ver en Te necesita →</button>';
  }
  return {html:partes.join('<br>')+(botones?'<div>'+botones+'</div>':''),texto:voz.join(' ')};
 };
@@ -2548,27 +2629,50 @@ function incPrev(){_mover(-1);}
 async function incBorrar(){if(!_supa||!_curId)return;if(!confirm('¿Borrar esta idea de la incubación?'))return;var r=await _supa.from('incubaciones').delete().eq('id',_curId);if(!r.error){closeModal('incmodal');fetchIncs();}}
 (function(){if(document.readyState!=='loading')initInc();else document.addEventListener('DOMContentLoaded',initInc);})();
 
-/* proyectos */
-var PROJ={};
+/* proyectos (8/12): lista + página de cada proyecto */
+var _pjAbierto='',_pjAgente='';
 function renderProyectos(){
  var el=document.getElementById('proy_list');if(!el)return;
- var evs=_evs||[],por={};
- evs.forEach(function(e){var p=por[e.proyecto]=por[e.proyecto]||{n:e.proyecto,ult:e,ordenes:{}};var m=/·\s*(C-\d+)/.exec(e.etapa||'');if(m&&!p.ordenes[m[1]])p.ordenes[m[1]]=e;});
- (_incs||[]).forEach(function(i){var n=(i.nombre||'').toUpperCase();if(n&&!por[n]&&!por[i.nombre])por[i.nombre]={n:i.nombre,ult:null,ordenes:{},inc:i};});
- var keys=Object.keys(por);document.getElementById('proy_cnt').textContent=keys.length+' activo'+(keys.length===1?'':'s');
- if(!keys.length){el.innerHTML='<div class="inc-empty">Sin proyectos en construcción todavía.</div>';return;}
- el.innerHTML=keys.map(function(k){var p=por[k],u=p.ult,st=u?_tbEst(u):['ok','Incubando'],no=Object.keys(p.ordenes).length;
-  return '<div class="card rowcard" onclick="openProj(\''+_esc(k)+'\')"><div class="rc-top"><div><div class="rc-nm">'+_esc(p.n)+'</div><div class="rc-sub">'+(u?_esc(u.etapa)+' · '+_evAgo(u.created_at):'en incubación')+'</div></div><span class="ec'+(st[0]==='esp'?' esp':'')+'"'+(st[0]==='stop'?' style="color:var(--rojo)"':'')+'>'+st[1]+'</span></div><div class="pmeta"><span>'+(u?_esc(_shaiCorto(u.mensaje||'',90)):'')+'</span><span>'+(no?no+' órdenes vistas':'')+'</span></div></div>';}).join('');
+ var ps=_proyectos();_set('proy_cnt',ps.length+' proyecto'+(ps.length===1?'':'s'));
+ el.innerHTML=ps.length?ps.map(_cardPj).join(''):'<div class="inc-empty">Todavía no hay proyectos.</div>';
+ if(_pjAbierto)_renderPj();
 }
-function openProj(k){
- var evs=(_evs||[]).filter(function(e){return e.proyecto===k;});if(!evs.length)return;
- var ord={};evs.forEach(function(e){var m=/·\s*(C-\d+)/.exec(e.etapa||'');var id=m?m[1]:'general';if(!ord[id])ord[id]=e;});
- document.getElementById('p_name').textContent=k;document.getElementById('p_sub').textContent='Último aviso '+_evAgo(evs[0].created_at);
- var ks=Object.keys(ord);
- document.getElementById('p_blocks').innerHTML=ks.map(function(id,i){var e=ord[id],st=_tbEst(e),cls=st[0]==='stop'?'stop':(st[0]==='ok'&&(e.estado==='terminado'||e.estado==='aprobado'))?'done':'';
-  return '<div class="blk '+cls+(i===0?' first':'')+'"><div class="bn">'+(i+1)+'</div><div class="bb"><div class="bnm">'+_esc(id==='general'?e.etapa:id+' · '+e.etapa.replace(/·\s*C-\d+/,'').trim())+'</div><div class="bw">'+_esc(_shaiCorto(e.mensaje||'',120))+'</div></div><span class="bs '+(st[0]==='stop'?'stop':st[0]==='esp'?'wait':'work')+'">'+st[1]+'</span></div>';}).join('');
- document.getElementById('projmodal').classList.add('open');
+function abrirProy(n){_pjAbierto=n;_pjAgente='';nav('proyectos');_renderPj();cargarChatPj();}
+function cerrarProy(){_pjAbierto='';document.getElementById('pj_det').style.display='none';document.getElementById('pj_lista').style.display='';}
+function _renderPj(){
+ var p=_proyectos().find(function(x){return x.n===_pjAbierto;});var D=document.getElementById('pj_det');if(!p||!D){return;}
+ document.getElementById('pj_lista').style.display='none';D.style.display='flex';D.style.flexDirection='column';D.style.gap='20px';
+ if(!_pjAgente)_pjAgente=p.fase>=1?'planificador':'director';
+ var hechos=p.evs.filter(function(e){return !_RUIDO.test(e.mensaje||'')&&e.etapa!=='PROYECTO';}).slice(0,10);
+ var steps=_FASES.map(function(f,i){var c=i<p.fase?'ok':i===p.fase?'now':'';var d=i<p.fase?'Hecha':i===p.fase?(p.estado==='trab'?'Trabajando ahora':'Acá está'):'Todavía no';return '<div class="pjst '+c+'"><div class="n">'+(i+1)+' · '+f+'</div><div class="d">'+d+'</div></div>';}).join('');
+ var abierto=document.activeElement&&document.activeElement.id==='pj_in',borrador=abierto?document.getElementById('pj_in').value:'';
+ if(abierto&&D.innerHTML)return; // no pisar lo que estás escribiendo
+ D.innerHTML='<div class="back" style="color:var(--mut);font-size:13px;cursor:pointer" onclick="cerrarProy()">← Todos los proyectos</div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1 style="font-family:\'JetBrains Mono\',monospace;letter-spacing:.14em">'+_esc(p.n)+'</h1><p style="color:var(--mut);font-size:14px;margin-top:4px">'+_esc(p.inc&&p.inc.idea?_shaiCorto(p.inc.idea,120):'Proyecto de la fábrica')+'</p></div>'+_chipPj(p)+'</div>'
+  +'<div class="pjsteps">'+steps+'</div>'
+  +(p.avisos.length?'<div class="card tnav"><div style="flex:1"><div class="q">Te necesita: '+_esc(p.avisos.map(function(e){return e.etapa;}).join(', '))+'</div><div class="c">Respondé en el chat de abajo, o archivá si ya está resuelto.</div><div class="tnops"><button class="mbtn-gh" onclick="archivarPj()">Ya está · archivar</button></div></div></div>':'')
+  +(p.decs.length?'<div class="card tnav"><div style="flex:1"><div class="q">'+_esc(p.decs.length+' decisión'+(p.decs.length>1?'es':'')+' para elegir')+'</div><div class="c">'+_esc(_shaiCorto(p.decs[0].pregunta||'',140))+'</div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="nav(\'decisiones\')">Decidir ahora</button></div></div></div>':'')
+  +'<div class="pjcols"><div class="card"><div class="ct"><span>Lo último que dijo la fábrica</span></div><div id="pj_ult" style="font-size:14px;line-height:1.55;color:var(--texto)">Cargando…</div>'
+  +'<div class="ct" style="margin-top:18px"><span>Qué se hizo</span></div><div class="pjtl">'+(hechos.length?hechos.map(function(e){return '<div class="r"><span class="t">'+_esc(_evAgo(e.created_at).replace('hace ',''))+'</span><div>'+_esc(_shaiCorto(e.mensaje||e.estado,140))+'<div class="w">'+_esc(e.etapa)+'</div></div></div>';}).join(''):'<div style="color:var(--mut);font-size:13px">Todavía nada.</div>')+'</div></div>'
+  +'<div class="card"><div class="ct"><span>Hablá con este proyecto</span></div><div class="pjsel"><button class="'+(_pjAgente==='director'?'on':'')+'" onclick="_pjAgente=\'director\';_renderPj()">Director (incubación)</button><button class="'+(_pjAgente==='planificador'?'on':'')+'" onclick="_pjAgente=\'planificador\';_renderPj()">Klaus (construcción)</button></div>'
+  +'<div class="crmsgs" id="pj_msgs" style="max-height:320px"></div><div class="crin" style="margin-top:10px"><textarea id="pj_in" rows="1" placeholder="Escribile a '+(_pjAgente==='planificador'?'Klaus':'el director')+'…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();pjEnviar();}"></textarea><button class="newbtn" onclick="pjEnviar()">Mandar</button></div>'
+  +'<div class="tnops" style="margin-top:16px">'+(p.inc?'<button class="mbtn-gh" onclick="openIncDB(\''+_esc(p.inc.id)+'\')">Abrir incubación y diseño</button>':'')+(p.terminado?'<button class="mbtn-gh" onclick="marcarPj(false)">Reabrir proyecto</button>':'<button class="mbtn-gh" onclick="marcarPj(true)">Marcar como terminado</button>')+'</div></div></div>';
+ _ultMsg(p.n).then(function(m){var u=document.getElementById('pj_ult');if(u)u.innerHTML=m?'<div style="font-size:11px;color:var(--mut2);font-family:\'JetBrains Mono\',monospace;margin-bottom:6px">'+_esc(_evAgo(m.created_at))+'</div>'+_mdLite(_resumen(m.texto)):'<span style="color:var(--mut)">Sin mensajes todavía.</span>';});
+ cargarChatPj();
 }
+async function cargarChatPj(){var el=document.getElementById('pj_msgs');if(!el||!_supa||!_pjAbierto)return;
+ var r=await _supa.from('mensajes').select('*').eq('proyecto',_pjAbierto).order('created_at',{ascending:false}).limit(20);if(r.error||!r.data)return;
+ var ms=r.data.reverse();
+ el.innerHTML=ms.length?ms.map(function(m){var yo=m.rol==='facu',t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim();return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?_esc(t.replace(/^@\w+\s*/,'')):'<div class="w">'+_esc(_evAgo(m.created_at))+'</div>'+_mdLite(_resumen(t)))+'</div>';}).join(''):'<div class="crvacio">Sin mensajes todavía.</div>';
+ el.scrollTop=el.scrollHeight;}
+async function pjEnviar(){var t=document.getElementById('pj_in'),txt=(t.value||'').trim();if(!txt||!_supa||!_pjAbierto)return;
+ var r=await _supa.from('mensajes').insert({proyecto:_pjAbierto,rol:'facu',texto:(_pjAgente==='planificador'?'@planificador ':'')+txt,estado:'pendiente'});
+ if(r.error){alert('No se pudo mandar: '+r.error.message);return;}t.value='';cargarChatPj();}
+async function archivarPj(){var p=_proyectos().find(function(x){return x.n===_pjAbierto;});if(!p||!_supa)return;
+ for(var i=0;i<p.avisos.length;i++){await _supa.from('eventos').insert({proyecto:p.avisos[i].proyecto,etapa:p.avisos[i].etapa,estado:'aprobado',mensaje:'Archivado por Facu desde el panel'});}fetchEvs();}
+async function marcarPj(fin){if(!_supa||!_pjAbierto)return;if(fin&&!confirm('¿Marcar '+_pjAbierto+' como terminado?'))return;
+ var r=await _supa.from('eventos').insert({proyecto:_pjAbierto,etapa:'PROYECTO',estado:fin?'terminado':'trabajando',mensaje:fin?'Proyecto terminado':'Proyecto reabierto'});if(r.error){alert(r.error.message);return;}fetchEvs();}
+function openProj(k){abrirProy(String(k).toUpperCase());}
 </script>
 </body>
 </html>
