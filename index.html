@@ -515,12 +515,12 @@ body{background:#080a0b}
 
 /* ===== Cronos nuevo (8/12): chat, tarjetas de proyecto, te necesita, página de proyecto ===== */
 .crchat{display:flex;flex-direction:column;gap:12px}
-.crmsgs{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding:4px 2px}
+.crmsgs{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding:4px 2px}
 .crvacio{color:var(--mut);font-size:13.5px;line-height:1.5}.crvacio b{color:var(--texto);font-weight:500}
 .crm{max-width:80%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.5;white-space:normal}
 .crm.yo{align-self:flex-end;background:rgba(53,210,154,.14);border-bottom-right-radius:5px}
 .crm.el{align-self:flex-start;background:rgba(255,255,255,.045);border-bottom-left-radius:5px}
-.crm .w{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--mut2);margin-bottom:4px}
+.crm .vt{margin-top:8px;font-size:12.5px;color:var(--esmb);cursor:pointer;font-weight:600}.crm ul{margin:6px 0 0 18px}.crm .w{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--mut2);margin-bottom:4px}
 .crm.pensando{color:var(--mut);font-style:italic}
 .crin{display:flex;gap:10px;align-items:flex-end}
 .crin textarea{flex:1;resize:none;min-height:46px;max-height:140px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;color:var(--texto);font-family:inherit;font-size:14px;padding:12px 15px;outline:none}
@@ -1190,7 +1190,7 @@ function _evAgo(ts){var s=(Date.now()-new Date(ts).getTime())/1000;if(s<60)retur
 function _hexL(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var c=[0,2,4].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function _contraste(a,b){var x=_hexL(a),y=_hexL(b);if(isNaN(x)||isNaN(y))return null;var hi=Math.max(x,y),lo=Math.min(x,y);return (hi+.05)/(lo+.05);}
 function _parseDec(txt){var m=/```decisiones\s*([\s\S]*?)```/.exec(txt||'');if(!m)return null;try{var a=JSON.parse(m[1]);return Array.isArray(a)?a:null;}catch(e){return null;}}
-function _resumen(txt){var t=String(txt||'');var i=t.search(/EN CORTO/i);if(i>=0)t=t.slice(i+9);var j=t.search(/\n##\s/);if(j>0)t=t.slice(0,j);return t.replace(/\*\*/g,'').trim().slice(0,900);}
+function _resumen(txt){var t=String(txt||'');var i=t.search(/EN CORTO/i);if(i>=0)t=t.slice(i+9);var j=t.search(/\n##\s/);if(j>0)t=t.slice(0,j);t=t.replace(/\*\*/g,'').trim();if(t.length<=2500)return t;var c=t.slice(0,2500),k=Math.max(c.lastIndexOf('\n'),c.lastIndexOf('. '));return (k>1500?c.slice(0,k+1):c)+' …';}
 var _dec={pend:[],hechas:[]},_decSel={},_decDemo=false;
 var _DEC_DEMO=[
  {proy:'EJEMPLO',id:'verde',tema:'color',pregunta:'¿Qué verde usan los números de plata y Elo?',porque:'El verde actual casi no se lee sobre el fondo marfil de la app.',recomendada:'B',opciones:[{k:'A',txt:'Dejar el verde actual',muestra:{tipo:'color',color:'#16A34A',fondo:'#F4F1EA',texto:'+$24',texto2:'+32 Elo'}},{k:'B',txt:'Verde más oscuro en los números',muestra:{tipo:'color',color:'#256B41',fondo:'#F4F1EA',texto:'+$24',texto2:'+32 Elo'},nota:'Las barras siguen con el verde actual.'}]},
@@ -1629,7 +1629,7 @@ function _tbEst(e){return e.estado==='esperando_ok'?['esp','Te espera']:e.estado
 /* ===== CRONOS (8/12): proyectos, avisos reales y chat con la fábrica ===== */
 var _NO_PROY=/^(CRONOS|EJEMPLO|PRUEBA)$/i;
 var _RUIDO=/^(Te dejo un mensaje en el panel|Respondiste desde el panel|Respondió en el panel|Te pregunta algo en el panel|Terminó y dejó su resumen|Archivado por Facu)/i;
-var _RE_CONS=/(klaus|planificador|coder|verific|marvin|kevin|rajesh|margaret|olga|agatha|C-\d)/i,_RE_CIERRE=/(igor|seguridad|cierre|tony|salud)/i;
+var _RE_CONS=/(klaus|planificador|coder|verific|marvin|kevin|rajesh|margaret|olga|agatha|C-\d)/i,_RE_CIERRE=/(cierre|tony)/i; /* la seguridad corta de cada bloque NO es cierre (Facu 8/12) */
 function _proyectos(){
  var evs=window._evsAll||_evs||[],por={};
  function P(n){var k=String(n||'').toUpperCase();if(!k||_NO_PROY.test(k))return null;return por[k]=por[k]||{n:k,evs:[],inc:null};}
@@ -1686,16 +1686,16 @@ async function archivarAviso(i){var e=_todosAvisos()[i];if(!e||!_supa)return;
  var r=await _supa.from('eventos').insert({proyecto:e.proyecto,etapa:e.etapa,estado:'aprobado',mensaje:'Archivado por Facu desde el panel'});
  if(r.error){alert('No se pudo archivar: '+r.error.message);return;}fetchEvs();}
 /* --- chat con Cronos (tabla mensajes, proyecto CRONOS; el cable lo manda a la carpeta Cronos) --- */
-var _crTimer=null;
+var _crTimer=null,_verTodoUlt=false;
 async function cargarCronos(){
  var el=document.getElementById('cr_msgs');if(!el||!_supa)return;
  var r=await _supa.from('mensajes').select('*').eq('proyecto','CRONOS').order('created_at',{ascending:false}).limit(30);if(r.error||!r.data)return;
  var ms=r.data.reverse();if(!ms.length)return;
  var abajo=el.scrollHeight-el.scrollTop-el.clientHeight<40;
  var ultimo=ms[ms.length-1],espera=ultimo.rol==='facu';
- el.innerHTML=ms.map(function(m){var yo=m.rol==='facu';return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?'':'<div class="w">CRONOS · '+_esc(_evAgo(m.created_at))+'</div>')+(yo?_esc(m.texto):_mdLite(String(m.texto||'')))+'</div>';}).join('')
+ el.innerHTML=ms.map(function(m){var yo=m.rol==='facu';return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?'':'<div class="w">CRONOS · '+_esc(_evAgo(m.created_at))+'</div>')+(yo?_esc(m.texto):_burbuja(m))+'</div>';}).join('')
   +(espera?'<div class="crm el pensando">'+(ultimo.estado==='pendiente'?'Esperando al cable… (tu compu tiene que estar prendida)':'Cronos está trabajando en lo que le pediste…')+'</div>':'');
- if(abajo||espera)el.scrollTop=el.scrollHeight;
+ if((abajo||espera)&&!_verTodoUlt)el.scrollTop=el.scrollHeight;
  clearTimeout(_crTimer);_crTimer=setTimeout(function(){var v=document.getElementById('view-tablero');if(v&&v.classList.contains('on'))cargarCronos();},espera?6000:20000);
 }
 async function crEnviar(){var t=document.getElementById('cr_in'),txt=(t.value||'').trim();if(!txt||!_supa)return;
@@ -2630,6 +2630,12 @@ async function incBorrar(){if(!_supa||!_curId)return;if(!confirm('¿Borrar esta 
 (function(){if(document.readyState!=='loading')initInc();else document.addEventListener('DOMContentLoaded',initInc);})();
 
 /* proyectos (8/12): lista + página de cada proyecto */
+
+var _verTodo={};
+function _burbuja(m){var t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim(),largo=_resumen(t),corto=_shaiCorto(t,230),ab=_verTodo[m.id];
+ var mas=largo.length>corto.length+20;
+ return (ab?_mdLite(largo):_esc(corto))+(mas?'<div class="vt" onclick="_verTodo[\''+m.id+'\']=!_verTodo[\''+m.id+'\'];_verTodoUlt=true;_reBurbujas()">'+(ab?'Ver menos':'Ver todo')+'</div>':'');}
+function _reBurbujas(){try{cargarChatPj();}catch(e){}try{cargarCronos();}catch(e){}setTimeout(function(){_verTodoUlt=false;},1500);}
 var _pjAbierto='',_pjAgente='';
 function renderProyectos(){
  var el=document.getElementById('proy_list');if(!el)return;
@@ -2652,19 +2658,17 @@ function _renderPj(){
   +'<div class="pjsteps">'+steps+'</div>'
   +(p.avisos.length?'<div class="card tnav"><div style="flex:1"><div class="q">Te necesita: '+_esc(p.avisos.map(function(e){return e.etapa;}).join(', '))+'</div><div class="c">Respondé en el chat de abajo, o archivá si ya está resuelto.</div><div class="tnops"><button class="mbtn-gh" onclick="archivarPj()">Ya está · archivar</button></div></div></div>':'')
   +(p.decs.length?'<div class="card tnav"><div style="flex:1"><div class="q">'+_esc(p.decs.length+' decisión'+(p.decs.length>1?'es':'')+' para elegir')+'</div><div class="c">'+_esc(_shaiCorto(p.decs[0].pregunta||'',140))+'</div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="nav(\'decisiones\')">Decidir ahora</button></div></div></div>':'')
-  +'<div class="pjcols"><div class="card"><div class="ct"><span>Lo último que dijo la fábrica</span></div><div id="pj_ult" style="font-size:14px;line-height:1.55;color:var(--texto)">Cargando…</div>'
-  +'<div class="ct" style="margin-top:18px"><span>Qué se hizo</span></div><div class="pjtl">'+(hechos.length?hechos.map(function(e){return '<div class="r"><span class="t">'+_esc(_evAgo(e.created_at).replace('hace ',''))+'</span><div>'+_esc(_shaiCorto(e.mensaje||e.estado,140))+'<div class="w">'+_esc(e.etapa)+'</div></div></div>';}).join(''):'<div style="color:var(--mut);font-size:13px">Todavía nada.</div>')+'</div></div>'
+  +'<div class="pjcols"><div class="card"><div class="ct"><span>Qué se hizo</span></div><div class="pjtl">'+(hechos.length?hechos.map(function(e){return '<div class="r"><span class="t">'+_esc(_evAgo(e.created_at).replace('hace ',''))+'</span><div>'+_esc(_shaiCorto(e.mensaje||e.estado,140))+'<div class="w">'+_esc(e.etapa)+'</div></div></div>';}).join(''):'<div style="color:var(--mut);font-size:13px">Todavía nada.</div>')+'</div></div>'
   +'<div class="card"><div class="ct"><span>Hablá con este proyecto</span></div><div class="pjsel"><button class="'+(_pjAgente==='director'?'on':'')+'" onclick="_pjAgente=\'director\';_renderPj()">Director (incubación)</button><button class="'+(_pjAgente==='planificador'?'on':'')+'" onclick="_pjAgente=\'planificador\';_renderPj()">Klaus (construcción)</button></div>'
   +'<div class="crmsgs" id="pj_msgs" style="max-height:320px"></div><div class="crin" style="margin-top:10px"><textarea id="pj_in" rows="1" placeholder="Escribile a '+(_pjAgente==='planificador'?'Klaus':'el director')+'…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();pjEnviar();}"></textarea><button class="newbtn" onclick="pjEnviar()">Mandar</button></div>'
   +'<div class="tnops" style="margin-top:16px">'+(p.inc?'<button class="mbtn-gh" onclick="openIncDB(\''+_esc(p.inc.id)+'\')">Abrir incubación y diseño</button>':'')+(p.terminado?'<button class="mbtn-gh" onclick="marcarPj(false)">Reabrir proyecto</button>':'<button class="mbtn-gh" onclick="marcarPj(true)">Marcar como terminado</button>')+'</div></div></div>';
- _ultMsg(p.n).then(function(m){var u=document.getElementById('pj_ult');if(u)u.innerHTML=m?'<div style="font-size:11px;color:var(--mut2);font-family:\'JetBrains Mono\',monospace;margin-bottom:6px">'+_esc(_evAgo(m.created_at))+'</div>'+_mdLite(_resumen(m.texto)):'<span style="color:var(--mut)">Sin mensajes todavía.</span>';});
  cargarChatPj();
 }
 async function cargarChatPj(){var el=document.getElementById('pj_msgs');if(!el||!_supa||!_pjAbierto)return;
  var r=await _supa.from('mensajes').select('*').eq('proyecto',_pjAbierto).order('created_at',{ascending:false}).limit(20);if(r.error||!r.data)return;
  var ms=r.data.reverse();
- el.innerHTML=ms.length?ms.map(function(m){var yo=m.rol==='facu',t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim();return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?_esc(t.replace(/^@\w+\s*/,'')):'<div class="w">'+_esc(_evAgo(m.created_at))+'</div>'+_mdLite(_resumen(t)))+'</div>';}).join(''):'<div class="crvacio">Sin mensajes todavía.</div>';
- el.scrollTop=el.scrollHeight;}
+ el.innerHTML=ms.length?ms.map(function(m){var yo=m.rol==='facu',t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim();return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?_esc(t.replace(/^@\w+\s*/,'')):'<div class="w">'+_esc(_evAgo(m.created_at))+'</div>'+_burbuja(m))+'</div>';}).join(''):'<div class="crvacio">Sin mensajes todavía.</div>';
+ if(!_verTodoUlt)el.scrollTop=el.scrollHeight;}
 async function pjEnviar(){var t=document.getElementById('pj_in'),txt=(t.value||'').trim();if(!txt||!_supa||!_pjAbierto)return;
  var r=await _supa.from('mensajes').insert({proyecto:_pjAbierto,rol:'facu',texto:(_pjAgente==='planificador'?'@planificador ':'')+txt,estado:'pendiente'});
  if(r.error){alert('No se pudo mandar: '+r.error.message);return;}t.value='';cargarChatPj();}
