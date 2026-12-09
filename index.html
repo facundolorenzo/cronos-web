@@ -1922,7 +1922,8 @@ async function openEtapa(proy,etapa,rol){
  if(etapa==='JUN'||etapa==='MAYA'){
   try{
    var c=_creds();
-   var lr=await fetch(c.url+'/storage/v1/object/list/diseno',{method:'POST',headers:{apikey:c.anon,Authorization:'Bearer '+c.anon,'Content-Type':'application/json'},body:JSON.stringify({prefix:proy.toLowerCase()+'/pantallas',limit:100})});
+   var _tk=c.anon;try{var _ss=await _supa.auth.getSession();if(_ss.data&&_ss.data.session)_tk=_ss.data.session.access_token;}catch(x){}
+   var lr=await fetch(c.url+'/storage/v1/object/list/diseno',{method:'POST',headers:{apikey:c.anon,Authorization:'Bearer '+_tk,'Content-Type':'application/json'},body:JSON.stringify({prefix:proy.toLowerCase()+'/pantallas',limit:100})});
    var files=lr.ok?await lr.json():[];
    files=(files||[]).filter(function(f){return /\.html$/i.test(f.name);});
    if(files.length){
