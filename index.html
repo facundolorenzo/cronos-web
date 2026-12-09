@@ -1648,9 +1648,11 @@ function _proyectos(){
  .sort(function(a,b){var r={nec:0,trab:1,inc:2,pausa:3,fin:4};return (r[a.estado]-r[b.estado])||(b.orden-a.orden);});
 }
 /* Un aviso es real si lo último de ese agente en ese proyecto es "te espera" y tiene menos de 7 días. Se va si respondés o lo archivás. */
+/* las etapas de la incubación (Mateo, Harold, Brian, Marca, Maya, Jun) son avance, no preguntas: lo que te necesita es el resumen final del director (Facu 8/12) */
+var _ETAPA_INC=/^(MATEO|HAROLD|BRIAN|MARCA|MAYA|JUN|INCUBACION)$/i;
 function _avisosDe(proy){
  var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),visto={},out=[];
- evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
+ evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(_ETAPA_INC.test(k))return;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
  return out;
 }
 function _todosAvisos(){var out=[];_proyectos().forEach(function(p){p.avisos.forEach(function(e){out.push(e);});});return out;}
