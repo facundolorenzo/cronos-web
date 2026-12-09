@@ -1197,6 +1197,8 @@ var _DEC_DEMO=[
  {proy:'EJEMPLO',id:'empate',tema:'plata',pregunta:'Si hay empate, ¿qué pasa con la plata?',recomendada:'B',opciones:[{k:'A',txt:'JAQUE cobra su 10%',muestra:{tipo:'texto',despues:'Cada uno recupera $4,50'}},{k:'B',txt:'Se devuelve todo',muestra:{tipo:'texto',despues:'Cada uno recupera sus $5'}}]},
  {proy:'EJEMPLO',id:'recuperar',tema:'texto',pregunta:'Recuperar contraseña: ¿qué dice el mensaje?',recomendada:'A',opciones:[{k:'A',txt:'Código',muestra:{tipo:'texto',antes:'Te mandamos un enlace',despues:'Te mandamos un código de 6 números'}},{k:'B',txt:'Dejar como está',muestra:{tipo:'texto',despues:'Te mandamos un enlace'}}]}];
 function _decEjemplo(){_decDemo=!_decDemo;_decSel={};var b=document.getElementById('dec_ej_btn');if(b)b.textContent=_decDemo?'Salir del ejemplo':'Ver un ejemplo';renderDec();}
+/* Mensajes que manda el cable solo (no son respuestas de Facu): no cierran decisiones (Facu 9/12). */
+var _AUTO_CABLE=/(aviso automático del cable|#sesion-nueva|\[GUARDIA DE NOCHE\]|\[VIG[IÍ]A|Volvió internet después)/i;
 async function fetchDec(){
  if(!_supa)return;
  var r=await _supa.from('mensajes').select('proyecto,rol,texto,created_at').order('created_at',{ascending:false}).limit(80);
@@ -1208,7 +1210,7 @@ async function fetchDec(){
   if(items.length)items.forEach(function(it){hechas.push({proy:m.proyecto,txt:it.replace(/\*\*/g,'').slice(0,150),t:m.created_at});});
   else hechas.push({proy:m.proyecto,txt:'Aprobaste: '+cab.split('\n')[0].replace(/^APRUEBO\s*/i,'').replace(/[.:]\s*$/,'').slice(0,140),t:m.created_at});});
  ms.forEach(function(m){if(m.rol!=='director'||visto[m.proyecto])return;visto[m.proyecto]=1;
-  var luego=ms.filter(function(x){return x.proyecto===m.proyecto&&x.rol==='facu'&&x.created_at>m.created_at;});
+  var luego=ms.filter(function(x){return x.proyecto===m.proyecto&&x.rol==='facu'&&x.created_at>m.created_at&&!_AUTO_CABLE.test(x.texto||'');});
   if(luego.some(function(x){return /APRUEBO/i.test(x.texto);}))return;
   var arr=_parseDec(m.texto);
   if(arr){arr.forEach(function(d){if(d&&d.id&&!resp[m.proyecto+'/'+d.id])pend.push(Object.assign({proy:m.proyecto,t:m.created_at},d));});}
@@ -1651,8 +1653,16 @@ function _proyectos(){
 /* Te necesita = solo cuando se traba o no sabe qué hacer. Los reportes de etapa van a 'Qué se hizo' del proyecto (Facu 8/12) */
 var _ETAPA_INC=/^(MATEO|HAROLD|BRIAN|MARCA|MAYA|JUN|INCUBACION)$/i;
 function _avisosDe(proy){
- var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),visto={},out=[];
- evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(_ETAPA_INC.test(k))return;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
+ /* Facu 9/12: una tarjeta NO se va sola. Se va solo si Facu la responde o la archiva desde el panel
+    (evento 'aprobado' con "Respondido/Archivado por Facu"). Que el agente siga trabajando o que el cable
+    mande un aviso automático no la borra. */
+ var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),cerrado={},visto={},out=[];
+ evs.forEach(function(e){var k=e.etapa||'';if(_ETAPA_INC.test(k))return;
+  if(e.estado==='aprobado'&&/^(Respondido|Archivado) por Facu/i.test(e.mensaje||'')){cerrado[k]=1;return;}
+  if(e.estado!=='esperando_ok'||visto[k]||cerrado[k])return;
+  if(Date.now()-new Date(e.created_at).getTime()>=7*864e5)return;
+  if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;
+  visto[k]=1;out.push(e);});
  return out;
 }
 function _todosAvisos(){var out=[];_proyectos().forEach(function(p){p.avisos.forEach(function(e){out.push(e);});});return out;}
