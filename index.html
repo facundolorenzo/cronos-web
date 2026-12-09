@@ -2669,7 +2669,7 @@ function _renderPj(){
 async function cargarChatPj(){var el=document.getElementById('pj_msgs');if(!el||!_supa||!_pjAbierto)return;
  var r=await _supa.from('mensajes').select('*').eq('proyecto',_pjAbierto).order('created_at',{ascending:false}).limit(20);if(r.error||!r.data)return;
  var ms=r.data.reverse();
- el.innerHTML=ms.length?ms.map(function(m){var yo=m.rol==='facu',t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim();return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?_esc(t.replace(/^@\w+\s*/,'')):'<div class="w">'+_esc(_evAgo(m.created_at))+'</div>'+_burbuja(m))+'</div>';}).join(''):'<div class="crvacio">Sin mensajes todavía.</div>';
+ el.innerHTML=ms.length?ms.map(function(m){var yo=m.rol==='facu',t=String(m.texto||'').replace(/```decisiones[\s\S]*?```/g,'').trim();return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?_esc(t.replace(/^@\w+\s*/,'')):'<div class="w">'+_esc(_evAgo(m.created_at))+'</div>'+_burbuja(m))+'</div>';}).join('')+(ms[ms.length-1].rol==='facu'?'<div class="crm el pensando">'+(ms[ms.length-1].estado==='pendiente'?'Le llegó. Lo lee apenas termine lo que está haciendo (puede tardar unos minutos).':'Leyendo tu mensaje y trabajando…')+'</div>':''):'<div class="crvacio">Sin mensajes todavía.</div>';
  if(!_verTodoUlt)el.scrollTop=el.scrollHeight;}
 async function pjEnviar(){var t=document.getElementById('pj_in'),txt=(t.value||'').trim();if(!txt||!_supa||!_pjAbierto)return;
  var r=await _supa.from('mensajes').insert({proyecto:_pjAbierto,rol:'facu',texto:(_pjAgente==='planificador'?'@planificador ':'')+txt,estado:'pendiente'});
