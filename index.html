@@ -1718,7 +1718,7 @@ async function cargarCronos(){
  var abajo=el.scrollHeight-el.scrollTop-el.clientHeight<40;
  var ultimo=ms[ms.length-1],espera=ultimo.rol==='facu';
  el.innerHTML=ms.map(function(m){var yo=m.rol==='facu';return '<div class="crm '+(yo?'yo':'el')+'">'+(yo?'':'<div class="w">CRONOS · '+_esc(_evAgo(m.created_at))+'</div>')+(yo?_esc(m.texto):_burbuja(m))+'</div>';}).join('')
-  +(espera?'<div class="crm el pensando">'+(ultimo.estado==='pendiente'?'Esperando al cable… (tu compu tiene que estar prendida)':'Cronos está trabajando en lo que le pediste…')+'</div>':'');
+  +(espera?'<div class="crm el pensando">'+(ultimo.estado==='pendiente'?'⏳ En fila: la fábrica está terminando otra tarea. Lo atiende apenas se libere.':'Cronos está trabajando en lo que le pediste…')+'</div>':'');
  if((abajo||espera)&&!_verTodoUlt)el.scrollTop=el.scrollHeight;
  clearTimeout(_crTimer);_crTimer=setTimeout(function(){var v=document.getElementById('view-tablero');if(v&&v.classList.contains('on'))cargarCronos();},espera?6000:20000);
 }
