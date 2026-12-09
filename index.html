@@ -1648,11 +1648,11 @@ function _proyectos(){
  .sort(function(a,b){var r={nec:0,trab:1,inc:2,pausa:3,fin:4};return (r[a.estado]-r[b.estado])||(b.orden-a.orden);});
 }
 /* Un aviso es real si lo último de ese agente en ese proyecto es "te espera" y tiene menos de 7 días. Se va si respondés o lo archivás. */
-/* las etapas de la incubación (Mateo, Harold, Brian, Marca, Maya, Jun) son avance, no preguntas: lo que te necesita es el resumen final del director (Facu 8/12) */
+/* etapas de la incubación: se muestran para leer y responder si Facu está; si no está, la fábrica sigue sola (Facu 8/12) */
 var _ETAPA_INC=/^(MATEO|HAROLD|BRIAN|MARCA|MAYA|JUN|INCUBACION)$/i;
 function _avisosDe(proy){
  var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),visto={},out=[];
- evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(_ETAPA_INC.test(k))return;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
+ evs.forEach(function(e){var k=e.etapa||'';if(visto[k])return;visto[k]=1;if(e.estado==='esperando_ok'&&Date.now()-new Date(e.created_at).getTime()<7*864e5){if(/^DIRECTOR$/i.test(k)&&((_dec&&_dec.pend)||[]).some(function(d){return String(d.proy).toUpperCase()===proy;}))return;out.push(e);}});
  return out;
 }
 function _todosAvisos(){var out=[];_proyectos().forEach(function(p){p.avisos.forEach(function(e){out.push(e);});});return out;}
@@ -1678,7 +1678,7 @@ function _renderAvisos(){
  var el=document.getElementById('tn_avisos');var av=_todosAvisos();
  var b=document.getElementById('dec_badge'),n=av.length+((_dec&&_dec.pend)||[]).length;if(b){b.style.display=n?'inline-flex':'none';b.textContent=n;}
  if(!el)return;
- el.innerHTML=av.map(function(e,i){return '<div class="card tnav"><div style="flex:1;min-width:0"><div class="lbl" style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--mut)">'+_esc(String(e.proyecto).toUpperCase())+' · '+_esc(e.etapa)+' · '+_esc(_evAgo(e.created_at))+'</div><div class="q" id="tnq_'+i+'">'+_esc(_RUIDO.test(e.mensaje||'')?'Te dejó un mensaje':_shaiCorto(e.mensaje||'Te espera',140))+'</div><div class="c" id="tnc_'+i+'"></div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="abrirProy(\''+_esc(String(e.proyecto).toUpperCase())+'\')">Ver y responder</button><button class="mbtn-gh" onclick="archivarAviso('+i+')">Ya está · archivar</button></div></div></div>';}).join('');
+ el.innerHTML=av.map(function(e,i){return '<div class="card tnav"><div style="flex:1;min-width:0"><div class="lbl" style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--mut)">'+_esc(String(e.proyecto).toUpperCase())+' · '+_esc(e.etapa)+' · '+_esc(_evAgo(e.created_at))+'</div>'+(_ETAPA_INC.test(e.etapa||'')?'<div style="font-size:12px;color:var(--esmb);margin-top:4px">Etapa terminada · la fábrica sigue sola. Si querés, leela y respondé.</div>':'')+'<div class="q" id="tnq_'+i+'">'+_esc(_RUIDO.test(e.mensaje||'')?'Te dejó un mensaje':_shaiCorto(e.mensaje||'Te espera',140))+'</div><div class="c" id="tnc_'+i+'"></div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="abrirProy(\''+_esc(String(e.proyecto).toUpperCase())+'\')">Ver y responder</button><button class="mbtn-gh" onclick="archivarAviso('+i+')">'+(_ETAPA_INC.test(e.etapa||'')?'Leído':'Ya está · archivar')+'</button></div></div></div>';}).join('');
  av.forEach(function(e,i){_ultMsg(e.proyecto).then(function(m){var c=document.getElementById('tnc_'+i);if(c&&m)c.textContent='Último mensaje ('+_evAgo(m.created_at)+'): '+_shaiCorto(m.texto,220);});});
 }
 var _ultCache={};
