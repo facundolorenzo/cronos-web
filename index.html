@@ -1628,7 +1628,7 @@ var ZONAS=[{z:'12',n:'Incubación',s:'entra toda idea',ag:[['Mateo','Incubador']
 function _tbEst(e){return e.estado==='esperando_ok'?['esp','Te espera']:e.estado==='error'?['stop','Problema']:(e.estado==='terminado'||e.estado==='aprobado')?['ok','Hecho']:['ok','Trabajando'];}
 /* ===== CRONOS (8/12): proyectos, avisos reales y chat con la fábrica ===== */
 var _NO_PROY=/^(CRONOS|EJEMPLO|PRUEBA)$/i;
-var _RUIDO=/^(Te dejo un mensaje en el panel|Respondiste desde el panel|Respondió en el panel|Te pregunta algo en el panel|Terminó y dejó su resumen|Archivado por Facu)/i;
+var _RUIDO=/^(Te dejo un mensaje en el panel|Respondiste desde el panel|Respondió en el panel|Te pregunta algo en el panel|Terminó y dejó su resumen|Archivado por Facu|Respondido por Facu)/i;
 var _RE_CONS=/(klaus|planificador|coder|verific|marvin|kevin|rajesh|margaret|olga|agatha|C-\d)/i,_RE_CIERRE=/(cierre|tony)/i; /* la seguridad corta de cada bloque NO es cierre (Facu 8/12) */
 function _proyectos(){
  var evs=window._evsAll||_evs||[],por={};
@@ -1678,12 +1678,28 @@ function _renderAvisos(){
  var el=document.getElementById('tn_avisos');var av=_todosAvisos();
  var b=document.getElementById('dec_badge'),n=av.length+((_dec&&_dec.pend)||[]).length;if(b){b.style.display=n?'inline-flex':'none';b.textContent=n;}
  if(!el)return;
- el.innerHTML=av.map(function(e,i){return '<div class="card tnav"><div style="flex:1;min-width:0"><div class="lbl" style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--mut)">'+_esc(String(e.proyecto).toUpperCase())+' · '+_esc(e.etapa)+' · '+_esc(_evAgo(e.created_at))+'</div>'+(_ETAPA_INC.test(e.etapa||'')?'<div style="font-size:12px;color:var(--esmb);margin-top:4px">Etapa terminada · la fábrica sigue sola. Si querés, leela y respondé.</div>':'')+'<div class="q" id="tnq_'+i+'">'+_esc(_RUIDO.test(e.mensaje||'')?'Te dejó un mensaje':_shaiCorto(e.mensaje||'Te espera',140))+'</div><div class="c" id="tnc_'+i+'"></div><div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="abrirProy(\''+_esc(String(e.proyecto).toUpperCase())+'\')">Ver y responder</button><button class="mbtn-gh" onclick="archivarAviso('+i+')">'+(_ETAPA_INC.test(e.etapa||'')?'Leído':'Ya está · archivar')+'</button></div></div></div>';}).join('');
+ var act=document.activeElement;if(act&&/^tnt_/.test(act.id||'')&&act.value)return;
+ el.innerHTML=av.map(function(e,i){var P=_esc(String(e.proyecto).toUpperCase()),inc=_ETAPA_INC.test(e.etapa||'');
+  return '<div class="card tnav"><div style="flex:1;min-width:0"><div class="lbl" style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--mut)">'+P+' · '+_esc(e.etapa)+' · '+_esc(_evAgo(e.created_at))+'</div>'
+  +(inc?'<div style="font-size:12px;color:var(--esmb);margin-top:4px">Etapa terminada · la fábrica sigue sola. Si querés, leela y respondé.</div>':'')
+  +'<div class="q" id="tnq_'+i+'">'+_esc(_RUIDO.test(e.mensaje||'')?'Te dejó un mensaje':_shaiCorto(e.mensaje||'Te espera',140))+'</div><div class="c" id="tnc_'+i+'"></div>'
+  +'<div class="tnops"><button class="mbtn-pri" style="padding:10px 18px" onclick="tnResponder('+i+')">✅ De acuerdo, seguí</button><button class="mbtn-gh" onclick="tnOtra('+i+')">✏️ Otra cosa</button><button class="mbtn-gh" onclick="abrirProy(\''+P+'\')">Ver todo el proyecto</button><button class="mbtn-gh" onclick="archivarAviso('+i+')">'+(inc?'Leído':'Ya está · archivar')+'</button></div>'
+  +'<textarea id="tnt_'+i+'" rows="2" placeholder="¿Algo más? (opcional) — se suma a tu respuesta" style="width:100%;margin-top:12px;resize:vertical;min-height:58px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;color:var(--texto);font-family:inherit;font-size:14px;padding:11px 14px;outline:none"></textarea>'
+  +'<div id="tnok_'+i+'" style="font-size:13px;color:var(--esmb);margin-top:8px"></div></div></div>';}).join('');
  av.forEach(function(e,i){_ultMsg(e.proyecto).then(function(m){var c=document.getElementById('tnc_'+i);if(c&&m)c.textContent='Último mensaje ('+_evAgo(m.created_at)+'): '+_shaiCorto(m.texto,220);});});
 }
 var _ultCache={};
 async function _ultMsg(proy){if(!_supa)return null;var k=proy,c=_ultCache[k];if(c&&Date.now()-c.t<60000)return c.m;
  try{var r=await _supa.from('mensajes').select('texto,created_at,rol').eq('proyecto',proy).neq('rol','facu').order('created_at',{ascending:false}).limit(1);var m=r.data&&r.data[0]||null;_ultCache[k]={t:Date.now(),m:m};return m;}catch(e){return null;}}
+function tnOtra(i){var t=document.getElementById('tnt_'+i);if(!t)return;t.placeholder='Escribí qué querés en lugar de lo que propone… y tocá De acuerdo para mandarlo';t.dataset.otra='1';t.focus();
+ var b=t.parentNode.querySelector('.mbtn-pri');if(b)b.textContent='Mandar mi respuesta';}
+async function tnResponder(i){var e=_todosAvisos()[i];if(!e||!_supa)return;var t=document.getElementById('tnt_'+i),extra=(t&&t.value||'').trim(),otra=t&&t.dataset.otra==='1';
+ if(otra&&!extra){t.focus();return;}
+ var quien=_RE_CONS.test(e.etapa||'')?'@planificador ':'';
+ var txt=quien+'Sobre lo de '+e.etapa+' («'+_shaiCorto(e.mensaje||'',90)+'»): '+(otra?'no, en lugar de eso: '+extra:'de acuerdo, seguí con lo que recomendás.'+(extra?' Además: '+extra:''));
+ var r=await _supa.from('mensajes').insert({proyecto:String(e.proyecto).toUpperCase(),rol:'facu',texto:txt,estado:'pendiente'});if(r.error){alert('No se pudo mandar: '+r.error.message);return;}
+ await _supa.from('eventos').insert({proyecto:e.proyecto,etapa:e.etapa,estado:'aprobado',mensaje:'Respondido por Facu desde el panel'});
+ if(t)t.value='';var ok=document.getElementById('tnok_'+i);if(ok)ok.textContent='✓ Mandado. Le llega apenas termine lo que está haciendo.';setTimeout(fetchEvs,1500);}
 async function archivarAviso(i){var e=_todosAvisos()[i];if(!e||!_supa)return;
  var r=await _supa.from('eventos').insert({proyecto:e.proyecto,etapa:e.etapa,estado:'aprobado',mensaje:'Archivado por Facu desde el panel'});
  if(r.error){alert('No se pudo archivar: '+r.error.message);return;}fetchEvs();}
