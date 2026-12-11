@@ -1591,9 +1591,23 @@ async function _decAprobarTodo(i){var d=_dec.pend[i];if(!_supa||!confirm('¿Apro
 function _decAbrirChat(i){var d=_dec.pend[i];var x=(_incs||[]).find(function(z){return String(z.nombre).toUpperCase()===String(d.proy).toUpperCase();});if(x)openIncDB(x.id);}
 setInterval(function(){try{fetchDec();}catch(e){}},30000);
 
+/* Los pedidos de aprobación se piden APARTE de la lista general de eventos (Facu 11/12).
+   Antes "Te necesita" salía de los últimos 150 eventos, y un proyecto que trabaja rápido (Horus hace
+   ~100 por hora) tapaba sus propias preguntas en pocas horas: la pregunta seguía sin contestar pero
+   desaparecía de la lista. Ahora se traen los 'esperando_ok' de los últimos 7 días por su cuenta,
+   junto con los 'aprobado' que los cierran, sin importar cuánto ruido haya en el medio. */
+async function fetchPend(){
+ if(!_supa||_vivo.demo)return;
+ var d7=new Date(Date.now()-7*864e5).toISOString();
+ var a=await _supa.from('eventos').select('*').eq('estado','esperando_ok').gte('created_at',d7).order('created_at',{ascending:false}).limit(300);
+ var b=await _supa.from('eventos').select('*').eq('estado','aprobado').gte('created_at',d7).order('created_at',{ascending:false}).limit(300);
+ if(a.error&&b.error)return;
+ window._pendAll=(a.data||[]).concat(b.data||[]).sort(function(x,y){return String(y.created_at).localeCompare(String(x.created_at));});
+}
 async function fetchEvs(){
  if(!_supa)return;var el=document.getElementById('evlist');if(!el)return;
  var r=await _supa.from('eventos').select('*').not('estado','in','(codigo,metrica,consumo)').order('created_at',{ascending:false}).limit(150);if(r.data){r.data=r.data.filter(function(e){return ['codigo','metrica','consumo'].indexOf(e.estado)<0;});window._evsAll=r.data;r.data=r.data.slice(0,12);}
+ try{await fetchPend();}catch(x){}
  if(r.error){el.innerHTML='<div class="inc-empty">El cable todavía no está conectado (falta la tabla <b>eventos</b>). Corré <b>cable/eventos.sql</b> en Supabase y recargá.</div>';return;}
  var evs=r.data||[];_evs=evs;renderIncs();try{renderShaiFeed();}catch(e){}
  try{_shaiAutoReporte();}catch(e){}
@@ -1656,8 +1670,11 @@ function _avisosDe(proy){
  /* Facu 9/12: una tarjeta NO se va sola. Se va solo si Facu la responde o la archiva desde el panel
     (evento 'aprobado' con "Respondido/Archivado por Facu"). Que el agente siga trabajando o que el cable
     mande un aviso automático no la borra. */
- var evs=(window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),cerrado={},visto={},out=[];
- evs.forEach(function(e){var k=e.etapa||'';if(_ETAPA_INC.test(k))return;
+ /* Facu 11/12: se usa la lista propia de pendientes (fetchPend), no la general, que se llena de ruido
+    y tapaba las preguntas viejas sin contestar. Y entran TODAS las etapas, también las de incubación:
+    antes las de Mateo, Harold, Brian, Marca, Maya y Jun solo se veían adentro de Incubación. */
+ var evs=(window._pendAll||window._evsAll||_evs||[]).filter(function(e){return String(e.proyecto).toUpperCase()===proy;}),cerrado={},visto={},out=[];
+ evs.forEach(function(e){var k=e.etapa||'';
   if(e.estado==='aprobado'&&/^(Respondido|Archivado) por Facu/i.test(e.mensaje||'')){cerrado[k]=1;return;}
   if(e.estado!=='esperando_ok'||visto[k]||cerrado[k])return;
   if(Date.now()-new Date(e.created_at).getTime()>=7*864e5)return;
